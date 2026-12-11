@@ -1,0 +1,5 @@
+# Local Cloudflare Worker configuration and secrets
+backend/orders/worker/wrangler.toml
+backend/orders/worker/.dev.vars
+backend/orders/worker/.env
+.wrangler/
