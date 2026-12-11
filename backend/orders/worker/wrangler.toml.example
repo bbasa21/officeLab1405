@@ -1,0 +1,16 @@
+name = "officelab-admin"
+main = "src/index.js"
+compatibility_date = "2026-12-12"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "REPLACE_WITH_D1_DATABASE_NAME"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[assets]
+directory = "../admin"
+binding = "ASSETS"
+run_worker_first = true
+
+[vars]
+ADMIN_ORIGIN = "https://REPLACE_WITH_ADMIN_WORKER_DOMAIN"
