@@ -166,3 +166,99 @@
     padding-top: 48px;
   }
 }
+
+
+/* OfficeLab - Contact methods */
+.contact-panel-updated {
+  align-items: center;
+  gap: 42px;
+}
+.contact-copy {
+  flex: 1 1 42%;
+}
+.contact-methods {
+  flex: 1 1 48%;
+  display: grid;
+  gap: 12px;
+}
+.contact-method {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 94px;
+  padding: 17px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #0a1424a8;
+  transition: border-color .2s, transform .2s, background .2s;
+}
+a.contact-method:hover {
+  border-color: #4ce0d078;
+  background: #102238;
+  transform: translateY(-2px);
+}
+.contact-method-icon {
+  width: 43px;
+  height: 43px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #4ce0d018;
+  color: var(--cyan);
+  font-size: 22px;
+}
+.contact-method-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.contact-method-copy small {
+  color: var(--cyan);
+  font-size: 10px;
+}
+.contact-method-copy b {
+  color: var(--text);
+  font-size: 14px;
+}
+.contact-method-copy span {
+  color: var(--muted);
+  font-size: 10px;
+}
+.contact-method-status {
+  margin-right: auto;
+  flex: none;
+  color: #aab8cd;
+  font-size: 9px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 4px 8px;
+}
+.contact-method-arrow {
+  margin-right: auto;
+  color: var(--cyan);
+  font-size: 19px;
+}
+@media (max-width: 850px) {
+  .contact-panel-updated {
+    gap: 25px;
+  }
+}
+@media (max-width: 680px) {
+  .contact-panel-updated {
+    display: block;
+  }
+  .contact-methods {
+    margin-top: 24px;
+  }
+  .contact-method {
+    padding: 14px;
+  }
+  .contact-method-status {
+    display: none;
+  }
+  .contact-method-copy b {
+    font-size: 13px;
+  }
+}
