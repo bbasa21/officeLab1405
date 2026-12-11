@@ -6,19 +6,29 @@
   <meta name="theme-color" content="#0b1224">
   <meta name="description" content="OfficeLab؛ طراحی پاورپوینت، صفحه‌آرایی Word و فایل‌های کاربردی Excel با خروجی دقیق و حرفه‌ای.">
   <title>OfficeLab | آفیس‌لب — مهارت دیجیتال، خروجی حرفه‌ای</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
   <div class="top-glow"></div>
+
   <header class="site-header">
     <a class="brand" href="#home" aria-label="OfficeLab صفحه اصلی">
       <span class="brand-mark">OL</span>
       <span class="brand-name">Office<span>Lab</span><small>آفیس‌لب</small></span>
     </a>
-    <button class="menu-toggle" id="menuToggle" aria-label="باز کردن منو" aria-expanded="false">☰</button>
+
+    <button
+      class="menu-toggle"
+      id="menuToggle"
+      aria-label="باز کردن منو"
+      aria-expanded="false"
+    >☰</button>
+
     <nav class="nav" id="nav">
       <a href="#services">خدمات</a>
       <a href="#products">محصولات</a>
@@ -29,73 +39,412 @@
   </header>
 
   <main id="home">
+
+    <!-- Hero -->
     <section class="hero section-wrap">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> استودیو خدمات دیجیتال و اداری</div>
-        <h1>کارهای تکراری را<br><span class="gradient-text">حرفه‌ای‌تر</span> انجام بده.</h1>
-        <p class="hero-lead">از ارائه‌های چشم‌نواز تا اسناد مرتب و فایل‌های هوشمند Excel؛ آفیس‌لب کمک می‌کند ایده‌هایت را به خروجی‌هایی تمیز، کاربردی و قابل ارائه تبدیل کنی.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#services">مشاهده خدمات <span>←</span></a>
-          <a class="button button-quiet" href="#portfolio">دیدن نمونه‌کارها</a>
+        <div class="eyebrow">
+          <span class="pulse"></span>
+          استودیو خدمات دیجیتال و اداری
         </div>
-        <div class="hero-note"><span class="note-icon">✦</span> طراحی دقیق · ارتباط شفاف · تحویل منظم</div>
+
+        <h1>
+          کارهای تکراری را<br>
+          <span class="gradient-text">حرفه‌ای‌تر</span> انجام بده.
+        </h1>
+
+        <p class="hero-lead">
+          از ارائه‌های چشم‌نواز تا اسناد مرتب و فایل‌های هوشمند Excel؛
+          آفیس‌لب کمک می‌کند ایده‌هایت را به خروجی‌هایی تمیز،
+          کاربردی و قابل ارائه تبدیل کنی.
+        </p>
+
+        <div class="hero-actions">
+          <a class="button button-primary" href="#services">
+            مشاهده خدمات <span>←</span>
+          </a>
+          <a class="button button-quiet" href="#portfolio">
+            دیدن نمونه‌کارها
+          </a>
+        </div>
+
+        <div class="hero-note">
+          <span class="note-icon">✦</span>
+          طراحی دقیق · ارتباط شفاف · تحویل منظم
+        </div>
       </div>
+
       <div class="hero-art" aria-label="نمای گرافیکی خدمات آفیس‌لب">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+
         <div class="main-tile">
-          <div class="tile-top"><span class="tile-dot"></span><span class="tile-dot"></span><span class="tile-dot"></span><span class="tile-label">OFFICELAB / WORKSPACE</span></div>
+          <div class="tile-top">
+            <span class="tile-dot"></span>
+            <span class="tile-dot"></span>
+            <span class="tile-dot"></span>
+            <span class="tile-label">OFFICELAB / WORKSPACE</span>
+          </div>
+
           <div class="tile-content">
             <div class="mini-kicker">IDEAS INTO RESULTS</div>
-            <div class="mock-title">خروجی بهتر،<br><b>تجربه بهتر.</b></div>
-            <div class="mock-bars"><i></i><i></i><i></i></div>
-            <div class="mock-footer"><span>DESIGN</span><span>PRODUCTIVITY</span><span>01 — 03</span></div>
+
+            <div class="mock-title">
+              خروجی بهتر،<br>
+              <b>تجربه بهتر.</b>
+            </div>
+
+            <div class="mock-bars">
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+
+            <div class="mock-footer">
+              <span>DESIGN</span>
+              <span>PRODUCTIVITY</span>
+              <span>01 — 03</span>
+            </div>
           </div>
         </div>
-        <div class="float-card float-ppt"><span class="file-icon ppt">P</span><div><b>PowerPoint</b><small>ارائه تأثیرگذار</small></div></div>
-        <div class="float-card float-xls"><span class="file-icon xls">X</span><div><b>Excel</b><small>داده‌های منظم</small></div></div>
-        <div class="float-card float-doc"><span class="file-icon doc">W</span><div><b>Word</b><small>سند حرفه‌ای</small></div></div>
+
+        <div class="float-card float-ppt">
+          <span class="file-icon ppt">P</span>
+          <div>
+            <b>PowerPoint</b>
+            <small>ارائه تأثیرگذار</small>
+          </div>
+        </div>
+
+        <div class="float-card float-xls">
+          <span class="file-icon xls">X</span>
+          <div>
+            <b>Excel</b>
+            <small>داده‌های منظم</small>
+          </div>
+        </div>
+
+        <div class="float-card float-doc">
+          <span class="file-icon doc">W</span>
+          <div>
+            <b>Word</b>
+            <small>سند حرفه‌ای</small>
+          </div>
+        </div>
       </div>
     </section>
 
+    <!-- Trust -->
     <section class="trust-strip section-wrap">
-      <div><b>۳ حوزه اصلی</b><span>برای کارهای اداری و آموزشی</span></div>
-      <div><b>تمرکز بر جزئیات</b><span>از طراحی تا فایل نهایی</span></div>
-      <div><b>ارتباط شفاف</b><span>توافق پیش از شروع سفارش</span></div>
+      <div>
+        <b>۳ حوزه اصلی</b>
+        <span>برای کارهای اداری و آموزشی</span>
+      </div>
+
+      <div>
+        <b>تمرکز بر جزئیات</b>
+        <span>از طراحی تا فایل نهایی</span>
+      </div>
+
+      <div>
+        <b>ارتباط شفاف</b>
+        <span>توافق پیش از شروع سفارش</span>
+      </div>
     </section>
 
+    <!-- Services -->
     <section class="section-wrap section-block" id="services">
-      <div class="section-heading"><div><div class="eyebrow">WHAT WE DO</div><h2>خدمات آفیس‌لب</h2></div><p>هر فایل باید علاوه بر ظاهر خوب، واقعاً کار راه‌انداز باشد.</p></div>
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">WHAT WE DO</div>
+          <h2>خدمات آفیس‌لب</h2>
+        </div>
+
+        <p>هر فایل باید علاوه بر ظاهر خوب، واقعاً کار راه‌انداز باشد.</p>
+      </div>
+
       <div class="service-grid">
-        <article class="service-card featured"><div class="service-icon icon-ppt">P</div><div class="card-tag">خدمات منتخب</div><h3>طراحی PowerPoint</h3><p>طراحی ارائه از صفر یا بازطراحی فایل‌های موجود با چیدمان منسجم، تایپوگرافی خوانا و اسلایدهای چشم‌نواز.</p><ul><li>ارائه‌های درسی و آموزشی</li><li>بازطراحی و یکپارچه‌سازی اسلایدها</li><li>قالب قابل ویرایش</li></ul><a href="#contact" class="text-link">درخواست سفارش <span>←</span></a></article>
-        <article class="service-card"><div class="service-icon icon-word">W</div><h3>تنظیم و صفحه‌آرایی Word</h3><p>تبدیل متن خام به سندی مرتب، خوانا و آماده چاپ یا ارائه.</p><ul><li>تنظیم فونت و فاصله‌ها</li><li>فهرست و شماره‌گذاری</li><li>صفحه‌آرایی گزارش و تحقیق</li></ul><a href="#contact" class="text-link">درخواست سفارش <span>←</span></a></article>
-        <article class="service-card"><div class="service-icon icon-excel">X</div><h3>فایل‌های کاربردی Excel</h3><p>ساخت جدول‌ها و ابزارهای ساده برای ثبت، محاسبه و پیگیری اطلاعات.</p><ul><li>ثبت هزینه و درآمد</li><li>مدیریت موجودی و فروش</li><li>فرمول‌نویسی و نمودار</li></ul><a href="#contact" class="text-link">درخواست سفارش <span>←</span></a></article>
+
+        <article class="service-card featured">
+          <div class="service-icon icon-ppt">P</div>
+          <div class="card-tag">خدمات منتخب</div>
+
+          <h3>طراحی PowerPoint</h3>
+
+          <p>
+            طراحی ارائه از صفر یا بازطراحی فایل‌های موجود با چیدمان
+            منسجم، تایپوگرافی خوانا و اسلایدهای چشم‌نواز.
+          </p>
+
+          <ul>
+            <li>ارائه‌های درسی و آموزشی</li>
+            <li>بازطراحی و یکپارچه‌سازی اسلایدها</li>
+            <li>قالب قابل ویرایش</li>
+          </ul>
+
+          <a href="#contact" class="text-link">
+            درخواست سفارش <span>←</span>
+          </a>
+        </article>
+
+        <article class="service-card">
+          <div class="service-icon icon-word">W</div>
+
+          <h3>تنظیم و صفحه‌آرایی Word</h3>
+
+          <p>
+            تبدیل متن خام به سندی مرتب، خوانا و آماده چاپ یا ارائه.
+          </p>
+
+          <ul>
+            <li>تنظیم فونت و فاصله‌ها</li>
+            <li>فهرست و شماره‌گذاری</li>
+            <li>صفحه‌آرایی گزارش و تحقیق</li>
+          </ul>
+
+          <a href="#contact" class="text-link">
+            درخواست سفارش <span>←</span>
+          </a>
+        </article>
+
+        <article class="service-card">
+          <div class="service-icon icon-excel">X</div>
+
+          <h3>فایل‌های کاربردی Excel</h3>
+
+          <p>
+            ساخت جدول‌ها و ابزارهای ساده برای ثبت، محاسبه و پیگیری اطلاعات.
+          </p>
+
+          <ul>
+            <li>ثبت هزینه و درآمد</li>
+            <li>مدیریت موجودی و فروش</li>
+            <li>فرمول‌نویسی و نمودار</li>
+          </ul>
+
+          <a href="#contact" class="text-link">
+            درخواست سفارش <span>←</span>
+          </a>
+        </article>
+
       </div>
     </section>
 
-    <section class="product-section" id="products"><div class="section-wrap section-block">
-      <div class="section-heading"><div><div class="eyebrow">DIGITAL PRODUCTS</div><h2>محصولات دیجیتال</h2></div><p>قالب‌ها و فایل‌های آماده‌ای که زمانت را ذخیره می‌کنند.</p></div>
-      <div class="product-placeholder"><div class="product-symbol">✳</div><div><span class="coming-label">در حال آماده‌سازی</span><h3>اولین بسته قالب‌های آفیس‌لب</h3><p>قالب‌های قابل ویرایش برای ارائه‌های درسی و آموزشی؛ با طراحی یکپارچه و ساختار آماده استفاده.</p></div><div class="product-count"><b>01</b><span>محصول در راه</span></div></div>
-    </div></section>
+    <!-- Products -->
+    <section class="product-section" id="products">
+      <div class="section-wrap section-block">
 
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">DIGITAL PRODUCTS</div>
+            <h2>محصولات دیجیتال</h2>
+          </div>
+
+          <p>قالب‌ها و فایل‌های آماده‌ای که زمانت را ذخیره می‌کنند.</p>
+        </div>
+
+        <div class="product-placeholder">
+          <div class="product-symbol">✳</div>
+
+          <div>
+            <span class="coming-label">در حال آماده‌سازی</span>
+            <h3>اولین بسته قالب‌های آفیس‌لب</h3>
+
+            <p>
+              قالب‌های قابل ویرایش برای ارائه‌های درسی و آموزشی؛
+              با طراحی یکپارچه و ساختار آماده استفاده.
+            </p>
+          </div>
+
+          <div class="product-count">
+            <b>01</b>
+            <span>محصول در راه</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Portfolio -->
     <section class="section-wrap section-block" id="portfolio">
-      <div class="section-heading"><div><div class="eyebrow">SELECTED WORK</div><h2>نمونه‌کارها</h2></div><p>این بخش با آماده‌شدن نمونه‌های واقعی تکمیل می‌شود.</p></div>
-      <div class="portfolio-grid">
-        <div class="portfolio-card portfolio-one"><div class="portfolio-preview"><span class="preview-chip">PRESENTATION</span><div class="preview-lines"><i></i><i></i><i></i></div><div class="preview-circle"></div></div><div class="portfolio-meta"><b>طراحی ارائه</b><span>PowerPoint</span></div></div>
-        <div class="portfolio-card portfolio-two"><div class="portfolio-preview"><span class="preview-chip">DOCUMENT</span><div class="paper"><i></i><i></i><i></i><i></i><i></i></div></div><div class="portfolio-meta"><b>صفحه‌آرایی سند</b><span>Word</span></div></div>
-        <div class="portfolio-card portfolio-three"><div class="portfolio-preview"><span class="preview-chip">SPREADSHEET</span><div class="sheet"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="portfolio-meta"><b>فایل مدیریت اطلاعات</b><span>Excel</span></div></div>
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">SELECTED WORK</div>
+          <h2>نمونه‌کارها</h2>
+        </div>
+
+        <p>این بخش با آماده‌شدن نمونه‌های واقعی تکمیل می‌شود.</p>
       </div>
-      <p class="portfolio-disclaimer">تصاویر بالا صرفاً پیش‌نمایش گرافیکی دسته‌بندی خدمات هستند و نمونه‌کار تحویل‌شده به مشتری محسوب نمی‌شوند.</p>
+
+      <div class="portfolio-grid">
+
+        <div class="portfolio-card portfolio-one">
+          <div class="portfolio-preview">
+            <span class="preview-chip">PRESENTATION</span>
+            <div class="preview-lines">
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+            <div class="preview-circle"></div>
+          </div>
+
+          <div class="portfolio-meta">
+            <b>طراحی ارائه</b>
+            <span>PowerPoint</span>
+          </div>
+        </div>
+
+        <div class="portfolio-card portfolio-two">
+          <div class="portfolio-preview">
+            <span class="preview-chip">DOCUMENT</span>
+
+            <div class="paper">
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+          </div>
+
+          <div class="portfolio-meta">
+            <b>صفحه‌آرایی سند</b>
+            <span>Word</span>
+          </div>
+        </div>
+
+        <div class="portfolio-card portfolio-three">
+          <div class="portfolio-preview">
+            <span class="preview-chip">SPREADSHEET</span>
+
+            <div class="sheet">
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+          </div>
+
+          <div class="portfolio-meta">
+            <b>فایل مدیریت اطلاعات</b>
+            <span>Excel</span>
+          </div>
+        </div>
+
+      </div>
+
+      <p class="portfolio-disclaimer">
+        تصاویر بالا صرفاً پیش‌نمایش گرافیکی دسته‌بندی خدمات هستند
+        و نمونه‌کار تحویل‌شده به مشتری محسوب نمی‌شوند.
+      </p>
     </section>
 
-    <section class="process-section" id="process"><div class="section-wrap section-block">
-      <div class="section-heading"><div><div class="eyebrow">HOW IT WORKS</div><h2>سفارش چطور انجام می‌شود؟</h2></div><p>از توضیح نیاز تا تحویل فایل، همه‌چیز روشن و مرحله‌به‌مرحله.</p></div>
-      <div class="steps"><div class="step"><span>۰۱</span><h3>شرح نیاز</h3><p>موضوع، فایل‌های اولیه و خواسته‌هایت را توضیح می‌دهی.</p></div><div class="step"><span>۰۲</span><h3>توافق</h3><p>زمان، هزینه و محدوده کار پیش از شروع مشخص می‌شود.</p></div><div class="step"><span>۰۳</span><h3>اجرا و بررسی</h3><p>کار آماده می‌شود و طبق توافق بازبینی خواهد شد.</p></div><div class="step"><span>۰۴</span><h3>تحویل</h3><p>فایل نهایی در قالب توافق‌شده تحویل داده می‌شود.</p></div></div>
-    </div></section>
+    <!-- Process -->
+    <section class="process-section" id="process">
+      <div class="section-wrap section-block">
 
-    <section class="section-wrap contact-wrap" id="contact"><div class="contact-panel"><div><div class="eyebrow">LET'S WORK TOGETHER</div><h2>ایده‌ای داری؟<br><span class="gradient-text">با هم اجراش کنیم.</span></h2><p>برای استعلام خدمات، توضیح پروژه یا دریافت اطلاعات بیشتر، از راه ارتباطی آفیس‌لب استفاده کن.</p></div><div class="contact-action"><span class="contact-mark">OL</span><b>OfficeLab</b><small>راه ارتباطی کانال در حال اضافه‌شدن است.</small><span class="button button-disabled">به‌زودی</span></div></div></section>
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">HOW IT WORKS</div>
+            <h2>سفارش چطور انجام می‌شود؟</h2>
+          </div>
+
+          <p>از توضیح نیاز تا تحویل فایل، همه‌چیز روشن و مرحله‌به‌مرحله.</p>
+        </div>
+
+        <div class="steps">
+
+          <div class="step">
+            <span>۰۱</span>
+            <h3>شرح نیاز</h3>
+            <p>موضوع، فایل‌های اولیه و خواسته‌هایت را توضیح می‌دهی.</p>
+          </div>
+
+          <div class="step">
+            <span>۰۲</span>
+            <h3>توافق</h3>
+            <p>زمان، هزینه و محدوده کار پیش از شروع مشخص می‌شود.</p>
+          </div>
+
+          <div class="step">
+            <span>۰۳</span>
+            <h3>اجرا و بررسی</h3>
+            <p>کار آماده می‌شود و طبق توافق بازبینی خواهد شد.</p>
+          </div>
+
+          <div class="step">
+            <span>۰۴</span>
+            <h3>تحویل</h3>
+            <p>فایل نهایی در قالب توافق‌شده تحویل داده می‌شود.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section-wrap contact-wrap" id="contact">
+      <div class="contact-panel">
+
+        <div>
+          <div class="eyebrow">LET'S WORK TOGETHER</div>
+
+          <h2>
+            ایده‌ای داری؟<br>
+            <span class="gradient-text">با هم اجراش کنیم.</span>
+          </h2>
+
+          <p>
+            برای استعلام خدمات، توضیح پروژه یا دریافت اطلاعات بیشتر،
+            از راه ارتباطی آفیس‌لب استفاده کن.
+          </p>
+        </div>
+
+        <div class="contact-action">
+          <span class="contact-mark">OL</span>
+
+          <b>OfficeLab</b>
+
+          <small>
+            برای ثبت سفارش و دریافت مشاوره وارد کانال ما شو.
+          </small>
+
+          <a
+            class="button button-primary"
+            href="https://rubika.ir/officeLab1405"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="ورود به کانال روبیکای آفیس‌لب"
+          >
+            ارتباط و ثبت سفارش <span>↗</span>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
   </main>
 
-  <footer class="footer section-wrap"><a class="brand" href="#home"><span class="brand-mark">OL</span><span class="brand-name">Office<span>Lab</span><small>آفیس‌لب</small></span></a><p>مهارت دیجیتال، خروجی حرفه‌ای.</p><span>© <span id="year"></span> OfficeLab</span></footer>
+  <!-- Footer -->
+  <footer class="footer section-wrap">
+
+    <a class="brand" href="#home">
+      <span class="brand-mark">OL</span>
+      <span class="brand-name">Office<span>Lab</span><small>آفیس‌لب</small></span>
+    </a>
+
+    <p>مهارت دیجیتال، خروجی حرفه‌ای.</p>
+
+    <span>© <span id="year"></span> OfficeLab</span>
+
+  </footer>
+
   <script src="script.js"></script>
 </body>
 </html>
