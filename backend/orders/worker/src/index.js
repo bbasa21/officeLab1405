@@ -45,7 +45,7 @@ export default {
       if (decisionMatch && request.method === "POST") return await decideOrder(request, env, decisionMatch[1]);
       const statusMatch = url.pathname.match(/^\/api\/admin\/orders\/(OL-[0-9]+)\/status$/);
       if (statusMatch && request.method === "POST") return await updateOrderStatus(request, env, statusMatch[1]);
-      const smsRetryMatch = url.pathname.match(/^\\/api\\/admin\\/sms\\/([a-f0-9-]+)\\/retry$/i);
+      const smsRetryMatch = url.pathname.match(/^\/api\/admin\/sms\/([a-f0-9-]+)\/retry$/i);
       if (smsRetryMatch && request.method === "POST") return await retrySms(request, env, smsRetryMatch[1]);
       const fileMatch = url.pathname.match(/^\/api\/admin\/files\/([a-f0-9-]+)$/i);
       if (fileMatch && request.method === "GET") return await downloadOrderFile(request, env, fileMatch[1]);
@@ -351,9 +351,10 @@ async function createPublicOrder(request, env) {
       env.DB.prepare("INSERT INTO order_events(id,order_id,event_type,actor_type,actor_label,message) VALUES(?,?,'created','customer',?,'سفارش از طریق وب‌سایت ثبت شد.')")
         .bind(crypto.randomUUID(), orderId, customerName)
     );
-    if (env.SMS_ADMIN_PHONE && env.SMS_TEMPLATE_NEW_ORDER) {
+    const adminPhone = normalizePhone(env.SMS_ADMIN_PHONE);
+    if (adminPhone && env.SMS_TEMPLATE_NEW_ORDER) {
       statements.push(env.DB.prepare("INSERT INTO sms_outbox(id,order_id,dedupe_key,recipient_phone,message_kind,template_id,parameters_json) VALUES(?,?,?,?,?,?,?)")
-        .bind(crypto.randomUUID(), orderId, "new:" + orderId, normalizePhone(env.SMS_ADMIN_PHONE) || env.SMS_ADMIN_PHONE,
+        .bind(crypto.randomUUID(), orderId, "new:" + orderId, adminPhone,
           "new_order_admin", String(env.SMS_TEMPLATE_NEW_ORDER), JSON.stringify([
             { name: "ORDERID", value: orderCode }, { name: "FULLNAME", value: customerName }, { name: "PHONE", value: customerPhone }
           ])));
@@ -438,6 +439,12 @@ async function revokeDevice(request, env, deviceId) {
     env.DB.prepare("UPDATE admin_devices SET revoked_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND revoked_at IS NULL").bind(deviceId),
     env.DB.prepare("UPDATE admin_sessions SET revoked_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE device_id=? AND revoked_at IS NULL").bind(deviceId)
   ]);
+  return json({ success: true });
+}
+async function retrySms(request, env, smsId) {
+  const auth = await requireAdmin(request, env); if (auth.response) return auth.response;
+  const result = await env.DB.prepare("UPDATE sms_outbox SET status='pending',attempts=0,last_error=NULL,next_attempt_at=NULL WHERE id=? AND status='failed'").bind(smsId).run();
+  if (!result.meta?.changes) return json({ error: "sms_not_retryable" }, 409);
   return json({ success: true });
 }
 async function processSmsQueue(env) {
