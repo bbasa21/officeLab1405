@@ -7,6 +7,8 @@
   const loginView = $("loginView");
   const dashboardView = $("dashboardView");
   const loginForm = $("loginForm");
+  const enrollView = $("enrollView");
+  const enrollForm = $("enrollForm");
   const loginButton = $("loginButton");
   const loginMessage = $("loginMessage");
   const dashboardMessage = $("dashboardMessage");
@@ -34,9 +36,17 @@
 
   function showLogin(message = "") {
     dashboardView.classList.add("hidden");
+    enrollView.classList.add("hidden");
     loginView.classList.remove("hidden");
     loginMessage.textContent = message;
     $("adminPassword").value = "";
+  }
+
+  function showEnrollment() {
+    loginView.classList.add("hidden");
+    dashboardView.classList.add("hidden");
+    enrollView.classList.remove("hidden");
+    $("enrollMessage").textContent = "";
   }
 
   function showDashboard(session) {
@@ -113,6 +123,39 @@
     } finally {
       loginButton.disabled = false;
       loginButton.textContent = "ورود امن";
+    }
+  });
+
+  $("showEnrollButton").addEventListener("click", showEnrollment);
+  $("backToLoginButton").addEventListener("click", () => showLogin());
+
+  enrollForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = $("enrollButton");
+    const message = $("enrollMessage");
+    button.disabled = true;
+    button.textContent = "در حال ثبت…";
+    message.textContent = "";
+    try {
+      const result = await api("/api/admin/enroll", {
+        method: "POST",
+        body: JSON.stringify({
+          password: $("enrollPassword").value,
+          enrollmentSecret: $("enrollmentSecret").value,
+          deviceLabel: $("deviceLabelInput").value
+        })
+      });
+      if (!result.authenticated) throw new Error("Enrollment failed");
+      enrollForm.reset();
+      showDashboard(result);
+      await loadOrders();
+    } catch (error) {
+      message.textContent = error.status === 403
+        ? "ظرفیت ثبت دستگاه تکمیل شده یا ثبت مجاز نیست."
+        : "ثبت انجام نشد. اطلاعات را بررسی کن و دوباره تلاش کن.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "ثبت امن دستگاه";
     }
   });
 
