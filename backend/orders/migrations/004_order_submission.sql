@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS order_counters (
   counter_name TEXT PRIMARY KEY,
   next_value INTEGER NOT NULL CHECK (next_value >= 1)
 );
-INSERT OR IGNORE INTO order_counters(counter_name, next_value) VALUES ('orders', 10026);
+INSERT OR IGNORE INTO order_counters(counter_name, next_value) VALUES ('orders', 10025);
 
 CREATE TABLE IF NOT EXISTS public_order_attempts (
   bucket_key TEXT PRIMARY KEY,
