@@ -115,6 +115,31 @@
       }
       content.append(filesBlock);
 
+      const smsBlock = node("section", "detail-block");
+      smsBlock.append(node("h3", "", "وضعیت پیامک‌ها"));
+      if (!(data.sms || []).length) smsBlock.append(node("p", "muted", "پیامکی در صف ثبت نشده است؛ تنظیمات پیامک ممکن است هنوز فعال نباشد."));
+      else {
+        const smsList = node("div", "file-list");
+        for (const sms of data.sms) {
+          const row = node("div", "sms-row");
+          const kindLabels = { new_order_admin: "اعلان سفارش جدید به مدیر", order_accepted_customer: "پیامک تأیید به مشتری", order_rejected_customer: "پیامک رد به مشتری" };
+          const statusLabels = { pending: "در صف ارسال", sending: "در حال ارسال", sent: "ارسال‌شده", failed: "ناموفق" };
+          const summary = node("div", "sms-summary");
+          summary.append(node("b", "", kindLabels[sms.kind] || sms.kind));
+          summary.append(node("span", "status " + (sms.status === "sent" ? "status-accepted" : sms.status === "failed" ? "status-rejected" : "status-pending"), statusLabels[sms.status] || sms.status));
+          summary.append(node("small", "", "تلاش: " + sms.attempts + " · " + (sms.recipientPhone || "")));
+          if (sms.lastError) summary.append(node("small", "muted", "خطای ثبت‌شده: " + sms.lastError));
+          row.append(summary);
+          if (sms.status === "failed") row.append(button("تلاش مجدد", "quiet-button", async () => {
+            try { await api("/api/admin/sms/" + encodeURIComponent(sms.id) + "/retry", { method: "POST", body: "{}" }); await loadOrderDetail(order.orderCode); }
+            catch (_) { alert("درخواست تلاش مجدد انجام نشد."); }
+          }));
+          smsList.append(row);
+        }
+        smsBlock.append(smsList);
+      }
+      content.append(smsBlock);
+
       if (["pending", "accepted"].includes(order.status)) {
         const actions = node("section", "detail-block action-block");
         actions.append(node("h3", "", "اقدام مدیریتی"));
