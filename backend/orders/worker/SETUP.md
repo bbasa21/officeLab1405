@@ -1,113 +1,110 @@
-# OfficeLab D1 and Worker setup (manual, not deployed)
+# OfficeLab D1, R2 and Worker setup (manual; not deployed)
 
-This guide prepares the dedicated admin Worker without touching the existing AI Worker or GitHub Pages deployment.
+This guide prepares the dedicated order/admin Worker without touching the existing AI Worker or GitHub Pages deployment.
 
-## 0. Prerequisites
-
-- Cloudflare account with Workers and D1 access.
+## Prerequisites
+- Cloudflare account with Workers, D1 and R2 access.
 - Node.js and Wrangler installed locally.
 - Run commands from the repository root.
-- Do not put passwords, API keys, or enrollment secrets in Git files, chat, or shell command arguments.
+- Never put passwords, API keys, or enrollment secrets in Git files, chat, or shell command arguments.
 
-## 1. Create the D1 database
+## 1. Create Cloudflare resources
 
+Create D1:
 ```powershell
 npx wrangler d1 create officelab-orders
 ```
+Save the returned database UUID privately.
 
-Copy the returned database UUID. This creates an empty database only; it does not deploy the Worker.
+Create a private R2 bucket:
+```powershell
+npx wrangler r2 bucket create officelab-order-files
+```
+Do not enable public access for this bucket.
 
-## 2. Prepare a local Wrangler config
+## 2. Prepare local Wrangler config
 
-Copy the example to a local, untracked config file:
-
+Copy the example:
 ```powershell
 Copy-Item .\backend\orders\worker\wrangler.toml.example .\backend\orders\worker\wrangler.toml
 ```
+Edit only the untracked local file:
+- D1 name: `officelab-orders`
+- D1 UUID: the value returned by the create command.
+- R2 bucket: `officelab-order-files` (or your chosen private bucket name).
+- `ADMIN_ORIGIN`: the final HTTPS origin hosting this Worker, with no trailing slash.
+- Keep `PUBLIC_ORIGIN = "https://bbasa21.github.io"` for the current Pages site.
 
-Edit the local `wrangler.toml`:
-- Replace `REPLACE_WITH_D1_DATABASE_NAME` with `officelab-orders`.
-- Replace `REPLACE_WITH_D1_DATABASE_ID` with the UUID from step 1.
-- Set `ADMIN_ORIGIN` to the final HTTPS origin that will host this Worker, with no trailing slash.
+The repository .gitignore excludes this local config. Never commit it.
 
-Do not commit the local `wrangler.toml`; it contains environment-specific identifiers. The example file remains safe to commit.
+## 3. Apply D1 schema and migrations
 
-## 3. Apply the D1 schema and migrations
-
-Run from the repository root:
-
+Run from the repository root in order:
 ```powershell
 npx wrangler d1 execute officelab-orders --remote --file=backend/orders/schema.sql
 npx wrangler d1 execute officelab-orders --remote --file=backend/orders/migrations/002_admin_devices.sql
 npx wrangler d1 execute officelab-orders --remote --file=backend/orders/migrations/003_admin_auth_attempts.sql
+npx wrangler d1 execute officelab-orders --remote --file=backend/orders/migrations/004_order_submission.sql
 ```
 
-Verify tables:
-
+Verify:
 ```powershell
 npx wrangler d1 execute officelab-orders --remote --command="SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;"
 ```
+Expected app tables: `orders`, `order_events`, `order_files`, `sms_outbox`, `admin_devices`, `admin_sessions`, `admin_auth_attempts`, `order_counters`, `public_order_attempts`.
 
-Expected application tables: `orders`, `order_events`, `order_files`, `sms_outbox`, `admin_devices`, `admin_sessions`, `admin_auth_attempts`.
+## 4. Configure admin secrets
 
-## 4. Set secrets without committing them
-
-Generate a PBKDF2 hash locally. In PowerShell 7, this prompts for the admin password without echoing it and prints only the encoded hash:
-
-```powershell
-$secure = Read-Host "New OfficeLab admin password (16+ characters)" -AsSecureString
-$bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
-try {
-  $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
-  if ($plain.Length -lt 16) { throw "Password must contain at least 16 characters." }
-  $salt = [Security.Cryptography.RandomNumberGenerator]::GetBytes(16)
-  $derive = [Security.Cryptography.Rfc2898DeriveBytes]::new(
-    $plain, $salt, 310000, [Security.Cryptography.HashAlgorithmName]::SHA256
-  )
-  try {
-    $key = $derive.GetBytes(32)
-    $hex = [Convert]::ToHexString($salt).ToLowerInvariant()
-    $keyHex = [Convert]::ToHexString($key).ToLowerInvariant()
-    ('{0}:310000:{1}' -f $hex, $keyHex)
-  } finally { $derive.Dispose() }
-} finally {
-  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
-  $plain = $null
-  $secure = $null
-}
-```
-
-Copy the one-line hash output and set it as a Worker secret:
-
+Use the PowerShell 7 PBKDF2 hash generation steps from the previous setup notes or the Worker README. The password should be at least 16 characters. Set the resulting hash:
 ```powershell
 npx wrangler secret put ADMIN_PASSWORD_HASH --config backend/orders/worker/wrangler.toml
 ```
 
-Generate a separate one-time enrollment secret (64 hex characters):
-
+Generate a separate 32-byte random enrollment secret locally and set it:
 ```powershell
 $enrollmentSecret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLowerInvariant()
 $enrollmentSecret
-```
-
-Set it as another Worker secret:
-
-```powershell
 npx wrangler secret put ADMIN_ENROLLMENT_SECRET --config backend/orders/worker/wrangler.toml
 ```
+Paste the secret only into Wrangler's secure prompt. Keep it in a password manager until both intended devices are enrolled. Never send it in chat or commit it.
 
-Keep the enrollment secret in a password manager until both intended devices are enrolled. Never send it in chat or commit it. The Worker does not currently implement a recovery flow for replacing a lost device.
+## 5. Configure SMS.ir only after provider approval
 
-## 5. Deploy only after reviewing the final origin
+Do not set the SMS production key or template IDs until SMS.ir confirms production Verify access, transactional use, delivery policy and the exact template parameter names.
 
-The Worker and its static assets are separate from the current AI Worker. Before deploying, ensure the Wrangler config's `ADMIN_ORIGIN` exactly matches the HTTPS origin Cloudflare will assign or the custom domain you attach.
+Set secrets interactively:
+```powershell
+npx wrangler secret put SMS_IR_API_KEY --config backend/orders/worker/wrangler.toml
+npx wrangler secret put SMS_ADMIN_PHONE --config backend/orders/worker/wrangler.toml
+npx wrangler secret put SMS_TEMPLATE_NEW_ORDER --config backend/orders/worker/wrangler.toml
+npx wrangler secret put SMS_TEMPLATE_ACCEPTED --config backend/orders/worker/wrangler.toml
+npx wrangler secret put SMS_TEMPLATE_REJECTED --config backend/orders/worker/wrangler.toml
+```
+Use an admin number in 09xxxxxxxxx format. Template IDs must be the approved IDs from the SMS.ir panel. New-order template parameters expected by the code are `ORDERID`, `FULLNAME`, `PHONE`; accepted uses `ORDERID`; rejected uses `ORDERID`, `REASON`. Adjust code/config only after confirming the actual template variable names. Sandbox success does not prove production delivery.
 
+## 6. Deploy the dedicated Worker
+
+First verify the configured origins, D1 UUID, R2 bucket and migrations. Then:
 ```powershell
 npx wrangler deploy --config backend/orders/worker/wrangler.toml
 ```
+Cloudflare will report the Worker HTTPS origin. Set that exact origin as `ADMIN_ORIGIN` and redeploy if it differs from the configured value. Open `/admin/` and enroll only the intended phone and computer.
 
-Do not deploy until the origin, D1 binding, migrations, and secrets are correct. After deployment, open `/admin/` on the first device and use the enrollment form. Repeat on the second device. A third device must be rejected.
+## 7. Connect the public website
 
-## 6. Current scope
+After the Worker is deployed and the public API has been tested, update `ORDER_API_BASE` in the website `script.js` to the exact Worker origin, for example `https://your-worker.your-subdomain.workers.dev`. Commit and publish the Pages update only after approving it. Until then, the form remains visibly disabled and does not claim that a customer order was registered.
 
-The first API increment supports device enrollment, login, session validation, logout, and read-only order listing. It does not yet create customer orders, approve/reject them, upload/download private files, send SMS, or revoke a device. Do not treat this as a complete production order system yet.
+## 8. Required staging tests before public launch
+
+- Create orders with and without files; verify unique order codes and D1 rows.
+- Try invalid phone numbers, unsupported extensions, mismatched file signatures, over-limit file counts/sizes and cross-origin requests.
+- Verify R2 objects are private and cannot be fetched without an authenticated admin session.
+- Accept/reject pending orders; verify rejection without a reason fails and all decisions appear in the event history.
+- Verify terminal/invalid status transitions are rejected.
+- Simulate SMS provider failures and confirm retries do not delete or duplicate the order.
+- Verify login lockout, two-device limit, session expiry, logout and revocation.
+- Test the admin panel on the enrolled phone and computer.
+
+## Current safety boundary
+
+The code is on a GitHub feature branch only. No Cloudflare database, bucket, Worker or production SMS integration has been created or deployed by this change. Do not treat the form as live until the public Worker origin is configured in `script.js` and the staging tests pass. A documented owner-controlled lost-device recovery process is still a production prerequisite.
