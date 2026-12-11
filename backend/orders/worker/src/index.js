@@ -418,7 +418,7 @@ async function downloadOrderFile(request, env, fileId) {
   const file = await env.DB.prepare("SELECT object_key,original_name,content_type,size_bytes FROM order_files WHERE id=?").bind(fileId).first();
   if (!file) return json({ error: "not_found" }, 404);
   const object = await env.FILES.get(file.object_key); if (!object) return json({ error: "file_missing" }, 404);
-  const safeName = encodeURIComponent(file.original_name).replace(/['()]/g, escape);
+  const safeName = encodeURIComponent(file.original_name).replace(/['()*]/g, char => '%' + char.charCodeAt(0).toString(16).toUpperCase());
   return new Response(object.body, { headers: {
     "Content-Type": file.content_type, "Content-Length": String(file.size_bytes),
     "Content-Disposition": "attachment; filename*=UTF-8''" + safeName,
@@ -449,9 +449,9 @@ async function retrySms(request, env, smsId) {
 }
 async function processSmsQueue(env) {
   if (!env.DB || !env.SMS_IR_API_KEY) return;
-  const due = await env.DB.prepare("SELECT id,recipient_phone,template_id,parameters_json,attempts FROM sms_outbox WHERE status IN ('pending','failed') AND attempts<5 AND (next_attempt_at IS NULL OR next_attempt_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now')) ORDER BY created_at ASC LIMIT 10").all();
+  const due = await env.DB.prepare("SELECT id,recipient_phone,template_id,parameters_json,attempts FROM sms_outbox WHERE ((status IN ('pending','failed') AND (next_attempt_at IS NULL OR next_attempt_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now'))) OR (status='sending' AND next_attempt_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now'))) AND attempts<5 ORDER BY created_at ASC LIMIT 10").all();
   for (const item of due.results || []) {
-    const claim = await env.DB.prepare("UPDATE sms_outbox SET status='sending',attempts=attempts+1 WHERE id=? AND status IN ('pending','failed') AND attempts<5").bind(item.id).run();
+    const claim = await env.DB.prepare("UPDATE sms_outbox SET status='sending',attempts=attempts+1,next_attempt_at=strftime('%Y-%m-%dT%H:%M:%fZ','now','+10 minutes') WHERE id=? AND attempts<5 AND ((status IN ('pending','failed') AND (next_attempt_at IS NULL OR next_attempt_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now'))) OR (status='sending' AND next_attempt_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now')))").bind(item.id).run();
     if (!claim.meta?.changes) continue;
     try {
       if (!item.template_id) throw new Error("template_not_configured");
