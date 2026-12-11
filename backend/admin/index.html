@@ -34,7 +34,25 @@
         <button class="primary-button" type="submit" id="loginButton">ورود امن</button>
         <p class="form-message" id="loginMessage" role="status" aria-live="polite"></p>
       </form>
-      <p class="footnote">این صفحه فقط رابط ورود است؛ اعتبارسنجی باید در سرور انجام شود.</p>
+      <button class="quiet-button" id="showEnrollButton" type="button">ثبت اولیه این دستگاه</button>
+      <p class="footnote">ثبت دستگاه فقط با رمز مدیریت و کد محرمانه اولیه انجام می‌شود.</p>
+    </section>
+
+    <section class="login-card hidden" id="enrollView" aria-labelledby="enrollTitle">
+      <div class="eyebrow">DEVICE ENROLLMENT</div>
+      <h1 id="enrollTitle">ثبت دستگاه مجاز</h1>
+      <p class="muted">این مرحله را فقط روی گوشی و کامپیوتر خودت انجام بده.</p>
+      <form id="enrollForm" autocomplete="off">
+        <label for="enrollPassword">رمز مدیریت</label>
+        <input id="enrollPassword" type="password" required minlength="12" autocomplete="current-password" />
+        <label for="enrollmentSecret" style="margin-top:14px">کد محرمانه ثبت دستگاه</label>
+        <input id="enrollmentSecret" type="password" required minlength="32" autocomplete="off" />
+        <label for="deviceLabelInput" style="margin-top:14px">نام نمایشی دستگاه</label>
+        <input id="deviceLabelInput" type="text" required maxlength="60" placeholder="مثلاً گوشی شخصی یا کامپیوتر" />
+        <button class="primary-button" id="enrollButton" type="submit">ثبت امن دستگاه</button>
+        <p class="form-message" id="enrollMessage" role="status" aria-live="polite"></p>
+      </form>
+      <button class="quiet-button" id="backToLoginButton" type="button">بازگشت به ورود</button>
     </section>
 
     <section class="dashboard hidden" id="dashboardView" aria-labelledby="dashboardTitle">
