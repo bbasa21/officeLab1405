@@ -330,7 +330,7 @@ async function createPublicOrder(request, env) {
   for (const file of files) { total += file.size; if (total > MAX_ORDER_BYTES - 1024 * 1024) return json({ error: "payload_too_large" }, 413, cors); }
   for (const file of files) if (!(await validateFileSignature(file))) return json({ error: "file_signature_mismatch" }, 400, cors);
 
-  const counter = await env.DB.prepare("INSERT INTO order_counters(counter_name,next_value) VALUES('orders',10026) ON CONFLICT(counter_name) DO UPDATE SET next_value=next_value+1 RETURNING next_value-1 AS allocated").first();
+  const counter = await env.DB.prepare("INSERT INTO order_counters(counter_name,next_value) VALUES('orders',10025) ON CONFLICT(counter_name) DO UPDATE SET next_value=next_value+1 RETURNING next_value-1 AS allocated").first();
   if (!counter?.allocated) throw new Error("order_counter_unavailable");
   const orderId = crypto.randomUUID(), orderCode = "OL-" + counter.allocated;
   const uploaded = [], statements = [];
