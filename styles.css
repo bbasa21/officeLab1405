@@ -97,3 +97,72 @@
     padding: 18px;
   }
 }
+
+
+/* OfficeLab - Homepage portfolio teaser */
+.portfolio-teaser-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 28px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(120deg, #14283b, #101a2d);
+  transition: border-color .2s, transform .2s;
+}
+.portfolio-teaser-card:hover {
+  border-color: #4ce0d05c;
+  transform: translateY(-3px);
+}
+.portfolio-teaser-card > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #14213a;
+}
+.portfolio-teaser-copy h3 {
+  font-size: 21px;
+  margin: 9px 0;
+}
+.portfolio-teaser-copy p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0 0 14px;
+}
+.portfolio-page {
+  min-height: 65vh;
+}
+.portfolio-page-heading {
+  padding-top: 75px;
+  max-width: 760px;
+}
+.portfolio-page-heading h1 {
+  font-size: clamp(34px, 5vw, 52px);
+  margin: 12px 0;
+}
+.portfolio-page-heading p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.portfolio-page-project {
+  padding-top: 55px;
+}
+.nav a[aria-current="page"] {
+  color: var(--cyan);
+}
+@media (max-width: 680px) {
+  .portfolio-teaser-card {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    padding: 13px;
+  }
+  .portfolio-teaser-copy {
+    padding: 0 5px 7px;
+  }
+  .portfolio-page-heading {
+    padding-top: 48px;
+  }
+}
