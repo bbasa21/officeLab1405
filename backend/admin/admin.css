@@ -80,3 +80,6 @@ textarea{width:100%;resize:vertical;line-height:1.8}
  .panel-section,.detail-panel{padding:14px}
  .device-card{align-items:flex-start;flex-direction:column}
 }
+
+.sms-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#091326}
+.sms-summary{display:grid;gap:5px;min-width:0}.sms-summary b{font-size:12px}.sms-summary small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
