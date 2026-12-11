@@ -51,6 +51,7 @@
 
   function showDashboard(session) {
     loginView.classList.add("hidden");
+    enrollView.classList.add("hidden");
     dashboardView.classList.remove("hidden");
     $("deviceLabel").textContent = session.deviceLabel
       ? "دستگاه تأییدشده: " + session.deviceLabel
