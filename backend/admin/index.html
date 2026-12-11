@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1224">
+  <meta name="robots" content="noindex,nofollow">
+  <title>مدیریت آفیس‌لب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css">
+  <script src="./admin.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="مدیریت آفیس‌لب">
+        <span class="brand-mark">OL</span>
+        <span><b>OfficeLab</b><small>پنل مدیریت</small></span>
+      </a>
+      <span class="secure-label"><i></i> محیط مدیریت</span>
+    </header>
+
+    <section class="login-card" id="loginView" aria-labelledby="loginTitle">
+      <div class="eyebrow">PRIVATE WORKSPACE</div>
+      <h1 id="loginTitle">خوش برگشتی 👋</h1>
+      <p class="muted">برای دسترسی به سفارش‌ها، وارد حساب مدیریت شو.</p>
+      <form id="loginForm" autocomplete="on">
+        <label for="adminPassword">رمز مدیریت</label>
+        <input id="adminPassword" name="password" type="password"
+          autocomplete="current-password" required minlength="12"
+          placeholder="رمز محرمانه مدیریت" />
+        <button class="primary-button" type="submit" id="loginButton">ورود امن</button>
+        <p class="form-message" id="loginMessage" role="status" aria-live="polite"></p>
+      </form>
+      <p class="footnote">این صفحه فقط رابط ورود است؛ اعتبارسنجی باید در سرور انجام شود.</p>
+    </section>
+
+    <section class="dashboard hidden" id="dashboardView" aria-labelledby="dashboardTitle">
+      <div class="welcome-row">
+        <div>
+          <div class="eyebrow">OVERVIEW</div>
+          <h1 id="dashboardTitle">مدیریت سفارش‌ها</h1>
+          <p class="muted" id="deviceLabel">دستگاه تأییدشده</p>
+        </div>
+        <button class="quiet-button" id="logoutButton" type="button">خروج امن</button>
+      </div>
+
+      <div class="stats">
+        <article class="stat"><span>در انتظار بررسی</span><b id="pendingCount">—</b></article>
+        <article class="stat"><span>تأییدشده</span><b id="acceptedCount">—</b></article>
+        <article class="stat"><span>ردشده</span><b id="rejectedCount">—</b></article>
+      </div>
+
+      <div class="orders-heading">
+        <h2>آخرین سفارش‌ها</h2>
+        <button class="quiet-button" id="refreshButton" type="button">به‌روزرسانی</button>
+      </div>
+      <div class="orders-list" id="ordersList">
+        <div class="empty-state">برای دریافت سفارش‌ها، اتصال امن به سرور لازم است.</div>
+      </div>
+      <p class="form-message" id="dashboardMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <footer>© OfficeLab · دسترسی فقط برای دستگاه‌های تأییدشده</footer>
+  </main>
+</body>
+</html>
