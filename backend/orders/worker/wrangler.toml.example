@@ -7,6 +7,10 @@ binding = "DB"
 database_name = "REPLACE_WITH_D1_DATABASE_NAME"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "REPLACE_WITH_R2_BUCKET_NAME"
+
 [assets]
 directory = "../../admin"
 binding = "ASSETS"
@@ -14,3 +18,7 @@ run_worker_first = true
 
 [vars]
 ADMIN_ORIGIN = "https://REPLACE_WITH_ADMIN_WORKER_DOMAIN"
+PUBLIC_ORIGIN = "https://bbasa21.github.io"
+
+[triggers]
+crons = ["*/5 * * * *"]
