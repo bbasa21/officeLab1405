@@ -471,4 +471,8 @@ async function processSmsQueue(env) {
           new Date(Date.now() + delay * 1000).toISOString(), item.id).run();
     }
   }
-}
+}  const sms = smsStatement(env, order.id, order.order_code, order.customer_phone,
+    decision === "accepted" ? "order_accepted_customer" : "order_rejected_customer",
+    decision === "accepted" ? env.SMS_TEMPLATE_ACCEPTED : env.SMS_TEMPLATE_REJECTED, reason, decisionAt);
+  if (sms) statements.push(sms);
+
