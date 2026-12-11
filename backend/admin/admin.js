@@ -1,190 +1,226 @@
-/* Admin UI contract. Authentication and authorization must be enforced by the same-origin Worker.
-   No password, session token, or device credential is stored in localStorage/sessionStorage. */
+/* OfficeLab admin UI. All authorization is enforced by the same-origin Worker. */
 (() => {
   "use strict";
-
-  const $ = (id) => document.getElementById(id);
-  const loginView = $("loginView");
-  const dashboardView = $("dashboardView");
-  const loginForm = $("loginForm");
-  const enrollView = $("enrollView");
-  const enrollForm = $("enrollForm");
-  const loginButton = $("loginButton");
-  const loginMessage = $("loginMessage");
-  const dashboardMessage = $("dashboardMessage");
-  const ordersList = $("ordersList");
+  const $ = id => document.getElementById(id);
+  const views = { login: $("loginView"), enroll: $("enrollView"), dashboard: $("dashboardView") };
+  let currentOrder = null;
+  let busy = false;
 
   async function api(path, options = {}) {
     const response = await fetch(path, {
-      ...options,
-      credentials: "same-origin",
-      headers: {
-        Accept: "application/json",
-        ...(options.body ? { "Content-Type": "application/json" } : {}),
-        ...(options.headers || {})
-      },
-      cache: "no-store"
+      ...options, credentials: "same-origin", cache: "no-store",
+      headers: { Accept: "application/json", ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) }
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const error = new Error(data.message || "درخواست انجام نشد.");
-      error.status = response.status;
-      throw error;
-    }
+    if (!response.ok) { const error = new Error(data.message || data.error || "درخواست انجام نشد."); error.status = response.status; throw error; }
     return data;
   }
-
-  function showLogin(message = "") {
-    dashboardView.classList.add("hidden");
-    enrollView.classList.add("hidden");
-    loginView.classList.remove("hidden");
-    loginMessage.textContent = message;
-    $("adminPassword").value = "";
+  function show(view, message = "") {
+    Object.entries(views).forEach(([key, element]) => element.classList.toggle("hidden", key !== view));
+    if (view === "login") { $("loginMessage").textContent = message; $("adminPassword").value = ""; }
   }
-
-  function showEnrollment() {
-    loginView.classList.add("hidden");
-    dashboardView.classList.add("hidden");
-    enrollView.classList.remove("hidden");
-    $("enrollMessage").textContent = "";
+  function node(tag, className, value) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (value !== undefined && value !== null) el.textContent = String(value);
+    return el;
   }
-
+  function button(label, className, action) {
+    const el = node("button", className, label); el.type = "button"; el.addEventListener("click", action); return el;
+  }
+  function dateLabel(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  }
+  function statusClass(status) { return "status status-" + status; }
   function showDashboard(session) {
-    loginView.classList.add("hidden");
-    enrollView.classList.add("hidden");
-    dashboardView.classList.remove("hidden");
-    $("deviceLabel").textContent = session.deviceLabel
-      ? "دستگاه تأییدشده: " + session.deviceLabel
-      : "دستگاه تأییدشده";
+    show("dashboard");
+    $("deviceLabel").textContent = session.deviceLabel ? "دستگاه تأییدشده: " + session.deviceLabel : "دستگاه تأییدشده";
   }
-
   function renderOrders(orders) {
-    ordersList.replaceChildren();
-    if (!Array.isArray(orders) || orders.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "empty-state";
-      empty.textContent = "هنوز سفارشی ثبت نشده است.";
-      ordersList.append(empty);
-      return;
-    }
-
+    const list = $("ordersList"); list.replaceChildren();
+    if (!orders.length) { list.append(node("div", "empty-state", "سفارشی با این مشخصات پیدا نشد.")); return; }
     for (const order of orders) {
-      const card = document.createElement("article");
-      card.className = "order-card";
-      const title = document.createElement("h3");
-      title.textContent = (order.orderCode || "سفارش") + " · " + (order.customerName || "مشتری");
-      const detail = document.createElement("p");
-      detail.textContent = [order.serviceLabel, order.statusLabel, order.createdAtLabel]
-        .filter(Boolean).join("  |  ");
-      card.append(title, detail);
-      ordersList.append(card);
+      const card = node("article", "order-card");
+      const main = node("div", "order-main");
+      main.append(node("h3", "", order.orderCode + " · " + order.customerName));
+      main.append(node("p", "", [order.serviceLabel, order.customerPhone, dateLabel(order.createdAt)].join("  |  ")));
+      const meta = node("div", "order-meta");
+      meta.append(node("span", statusClass(order.status), order.statusLabel));
+      meta.append(button("جزئیات", "quiet-button", () => loadOrderDetail(order.orderCode)));
+      card.append(main, meta); list.append(card);
     }
   }
-
   async function loadOrders() {
-    dashboardMessage.textContent = "";
-    $("refreshButton").disabled = true;
+    $("dashboardMessage").textContent = ""; $("refreshButton").disabled = true;
+    const params = new URLSearchParams();
+    if ($("statusFilter").value) params.set("status", $("statusFilter").value);
+    if ($("searchOrders").value.trim()) params.set("q", $("searchOrders").value.trim());
     try {
-      const data = await api("/api/admin/orders");
-      const orders = Array.isArray(data.orders) ? data.orders : [];
-      renderOrders(orders);
-      $("pendingCount").textContent = String(data.counts?.pending ?? "—");
-      $("acceptedCount").textContent = String(data.counts?.accepted ?? "—");
-      $("rejectedCount").textContent = String(data.counts?.rejected ?? "—");
+      const data = await api("/api/admin/orders?" + params.toString());
+      renderOrders(data.orders || []);
+      for (const key of ["pending", "accepted", "rejected", "completed", "cancelled"]) $(key + "Count").textContent = String(data.counts?.[key] ?? 0);
     } catch (error) {
-      if (error.status === 401 || error.status === 403) {
-        showLogin("نشست معتبر نیست یا این دستگاه مجوز دسترسی ندارد. دوباره وارد شو.");
-        return;
+      if (error.status === 401) { show("login", "نشست معتبر نیست. دوباره وارد شو."); return; }
+      $("dashboardMessage").textContent = "دریافت سفارش‌ها انجام نشد. اتصال سرور را بررسی کن.";
+    } finally { $("refreshButton").disabled = false; }
+  }
+  function addField(parent, label, value) {
+    const wrap = node("div", "detail-field");
+    wrap.append(node("span", "detail-label", label), node("div", "detail-value", value || "—"));
+    parent.append(wrap);
+  }
+  async function loadOrderDetail(code) {
+    const panel = $("orderDetail"), content = $("orderDetailContent");
+    panel.classList.remove("hidden"); content.replaceChildren(); content.append(node("div", "empty-state", "در حال دریافت جزئیات…"));
+    try {
+      const data = await api("/api/admin/orders/" + encodeURIComponent(code));
+      currentOrder = data.order; content.replaceChildren();
+      const order = data.order;
+      const fields = node("div", "detail-grid");
+      addField(fields, "کد سفارش", order.orderCode);
+      addField(fields, "نام مشتری", order.customerName);
+      addField(fields, "شماره تماس", order.customerPhone);
+      addField(fields, "خدمت", order.serviceLabel);
+      addField(fields, "وضعیت", order.statusLabel);
+      addField(fields, "تاریخ ثبت", dateLabel(order.createdAt));
+      addField(fields, "مهلت درخواستی", order.requestedDeadline || "اعلام نشده");
+      addField(fields, "توضیحات مشتری", order.customerNote || "بدون توضیحات");
+      if (order.rejectionReason) addField(fields, "دلیل رد", order.rejectionReason);
+      content.append(fields);
+
+      const details = node("section", "detail-block");
+      details.append(node("h3", "", "جزئیات اختصاصی پروژه"));
+      const entries = Object.entries(order.details || {});
+      if (!entries.length) details.append(node("p", "muted", "جزئیات تکمیلی ثبت نشده است."));
+      else {
+        const grid = node("div", "detail-grid");
+        for (const [key, value] of entries) addField(grid, key, typeof value === "object" ? JSON.stringify(value) : String(value));
+        details.append(grid);
       }
-      dashboardMessage.textContent = "ارتباط با سرور برقرار نشد. کمی بعد دوباره تلاش کن.";
-      renderOrders([]);
-    } finally {
-      $("refreshButton").disabled = false;
+      content.append(details);
+
+      const filesBlock = node("section", "detail-block");
+      filesBlock.append(node("h3", "", "فایل‌های پیوست"));
+      if (!(data.files || []).length) filesBlock.append(node("p", "muted", "فایلی پیوست نشده است."));
+      else {
+        const fileList = node("div", "file-list");
+        for (const file of data.files) {
+          const a = node("a", "file-link", file.originalName + " · " + Math.ceil(file.sizeBytes / 1024) + " KB");
+          a.href = "/api/admin/files/" + encodeURIComponent(file.id); a.setAttribute("download", file.originalName);
+          fileList.append(a);
+        }
+        filesBlock.append(fileList);
+      }
+      content.append(filesBlock);
+
+      if (["pending", "accepted"].includes(order.status)) {
+        const actions = node("section", "detail-block action-block");
+        actions.append(node("h3", "", "اقدام مدیریتی"));
+        if (order.status === "pending") {
+          actions.append(button("تأیید سفارش", "primary-button action-button", () => submitDecision("accepted")));
+          const rejectArea = node("div", "reject-area");
+          const reason = document.createElement("textarea"); reason.id = "rejectionReason"; reason.rows = 3;
+          reason.maxLength = 1000; reason.placeholder = "دلیل رد سفارش را بنویس؛ این متن برای مشتری ارسال می‌شود.";
+          rejectArea.append(reason, button("رد سفارش", "danger-button", () => submitDecision("rejected")));
+          actions.append(rejectArea);
+          actions.append(node("p", "muted", "برای رد سفارش، وارد کردن دلیل الزامی است."));
+        } else {
+          actions.append(button("علامت‌گذاری به‌عنوان تکمیل‌شده", "primary-button action-button", () => updateStatus("completed")));
+          actions.append(button("لغو سفارش", "danger-button", () => updateStatus("cancelled")));
+        }
+        content.append(actions);
+      }
+      const history = node("section", "detail-block");
+      history.append(node("h3", "", "تاریخچه سفارش"));
+      const timeline = node("div", "timeline");
+      for (const event of data.events || []) {
+        const item = node("article", "timeline-item");
+        item.append(node("b", "", event.message || event.eventType));
+        item.append(node("p", "muted", [event.actorLabel || event.actorType, dateLabel(event.createdAt)].join(" · ")));
+        timeline.append(item);
+      }
+      if (!timeline.childElementCount) timeline.append(node("p", "muted", "تاریخچه‌ای موجود نیست."));
+      history.append(timeline); content.append(history);
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      content.replaceChildren(node("p", "form-message", "دریافت جزئیات سفارش انجام نشد."));
+      if (error.status === 401) show("login", "نشست مدیریت منقضی شده است.");
     }
   }
-
-  loginForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    loginMessage.textContent = "";
-    loginButton.disabled = true;
-    loginButton.textContent = "در حال بررسی…";
+  async function submitDecision(decision) {
+    if (!currentOrder || busy) return;
+    const reason = $("rejectionReason")?.value.trim() || "";
+    if (decision === "rejected" && reason.length < 3) { $("rejectionReason").focus(); $("rejectionReason").setCustomValidity("برای رد سفارش دلیل معتبر وارد کن."); $("rejectionReason").reportValidity(); return; }
+    if (!confirm(decision === "accepted" ? "سفارش تأیید شود؟" : "سفارش با این دلیل رد شود؟")) return;
+    busy = true;
     try {
-      const password = $("adminPassword").value;
-      const session = await api("/api/admin/login", {
-        method: "POST",
-        body: JSON.stringify({ password })
-      });
-      if (!session.authenticated) throw new Error("ورود تأیید نشد.");
-      showDashboard(session);
-      await loadOrders();
-    } catch (error) {
-      loginMessage.textContent = error.status === 403
-        ? "این دستگاه مجاز نیست یا هنوز ثبت نشده است."
-        : "ورود انجام نشد. رمز را بررسی کن یا بعداً دوباره تلاش کن.";
-    } finally {
-      loginButton.disabled = false;
-      loginButton.textContent = "ورود امن";
-    }
-  });
-
-  $("showEnrollButton").addEventListener("click", showEnrollment);
-  $("backToLoginButton").addEventListener("click", () => showLogin());
-
-  enrollForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const button = $("enrollButton");
-    const message = $("enrollMessage");
-    button.disabled = true;
-    button.textContent = "در حال ثبت…";
-    message.textContent = "";
+      await api("/api/admin/orders/" + encodeURIComponent(currentOrder.orderCode) + "/decision", { method: "POST", body: JSON.stringify({ decision, reason }) });
+      await loadOrders(); await loadOrderDetail(currentOrder.orderCode);
+    } catch (_) { alert("ثبت تصمیم انجام نشد؛ وضعیت سفارش را دوباره بررسی کن."); }
+    finally { busy = false; }
+  }
+  async function updateStatus(status) {
+    if (!currentOrder || busy || !confirm(status === "completed" ? "این سفارش تکمیل‌شده علامت‌گذاری شود؟" : "این سفارش لغو شود؟")) return;
+    busy = true;
     try {
-      const result = await api("/api/admin/enroll", {
-        method: "POST",
-        body: JSON.stringify({
-          password: $("enrollPassword").value,
-          enrollmentSecret: $("enrollmentSecret").value,
-          deviceLabel: $("deviceLabelInput").value
-        })
-      });
-      if (!result.authenticated) throw new Error("Enrollment failed");
-      enrollForm.reset();
-      showDashboard(result);
-      await loadOrders();
-    } catch (error) {
-      message.textContent = error.status === 403
-        ? "ظرفیت ثبت دستگاه تکمیل شده یا ثبت مجاز نیست."
-        : "ثبت انجام نشد. اطلاعات را بررسی کن و دوباره تلاش کن.";
-    } finally {
-      button.disabled = false;
-      button.textContent = "ثبت امن دستگاه";
-    }
-  });
+      await api("/api/admin/orders/" + encodeURIComponent(currentOrder.orderCode) + "/status", { method: "POST", body: JSON.stringify({ status }) });
+      await loadOrders(); await loadOrderDetail(currentOrder.orderCode);
+    } catch (_) { alert("تغییر وضعیت انجام نشد."); }
+    finally { busy = false; }
+  }
+  async function loadDevices() {
+    $("devicesMessage").textContent = "";
+    try {
+      const data = await api("/api/admin/devices"), list = $("devicesList"); list.replaceChildren();
+      if (!(data.devices || []).length) { list.append(node("div", "empty-state", "دستگاه ثبت‌شده‌ای وجود ندارد.")); return; }
+      for (const device of data.devices) {
+        const row = node("article", "device-card");
+        const info = node("div", "");
+        info.append(node("b", "", device.label + (device.id === data.currentDeviceId ? " · این دستگاه" : "")));
+        info.append(node("p", "muted", "ثبت: " + dateLabel(device.createdAt) + " · آخرین فعالیت: " + dateLabel(device.lastSeenAt)));
+        row.append(info);
+        if (device.revokedAt) row.append(node("span", "status status-rejected", "لغوشده"));
+        else if (device.id !== data.currentDeviceId) row.append(button("لغو دسترسی", "danger-button small-button", async () => {
+          if (!confirm("دسترسی این دستگاه و نشست‌های آن لغو شود؟")) return;
+          try { await api("/api/admin/devices/" + encodeURIComponent(device.id) + "/revoke", { method: "POST", body: "{}" }); await loadDevices(); }
+          catch (_) { $("devicesMessage").textContent = "لغو دسترسی انجام نشد."; }
+        }));
+        else row.append(node("span", "status status-accepted", "فعال"));
+        list.append(row);
+      }
+    } catch (error) { $("devicesMessage").textContent = error.status === 401 ? "نشست مدیریت معتبر نیست." : "فهرست دستگاه‌ها دریافت نشد."; }
+  }
 
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault(); const btn = $("loginButton"); btn.disabled = true; btn.textContent = "در حال بررسی…";
+    try { const result = await api("/api/admin/login", { method: "POST", body: JSON.stringify({ password: $("adminPassword").value }) }); showDashboard(result); await Promise.all([loadOrders(), loadDevices()]); }
+    catch (_) { $("loginMessage").textContent = "ورود انجام نشد. رمز را بررسی کن یا بعداً دوباره تلاش کن."; }
+    finally { btn.disabled = false; btn.textContent = "ورود امن"; }
+  });
+  $("showEnrollButton").addEventListener("click", () => show("enroll"));
+  $("backToLoginButton").addEventListener("click", () => show("login"));
+  $("enrollForm").addEventListener("submit", async event => {
+    event.preventDefault(); const btn = $("enrollButton"); btn.disabled = true;
+    try {
+      const result = await api("/api/admin/enroll", { method: "POST", body: JSON.stringify({ password: $("enrollPassword").value, enrollmentSecret: $("enrollmentSecret").value, deviceLabel: $("deviceLabelInput").value }) });
+      $("enrollForm").reset(); showDashboard(result); await Promise.all([loadOrders(), loadDevices()]);
+    } catch (error) { $("enrollMessage").textContent = error.status === 403 ? "ظرفیت ثبت دستگاه تکمیل شده یا ثبت مجاز نیست." : "ثبت انجام نشد؛ اطلاعات را بررسی کن."; }
+    finally { btn.disabled = false; }
+  });
   $("refreshButton").addEventListener("click", loadOrders);
-
+  $("applyFiltersButton").addEventListener("click", loadOrders);
+  $("searchOrders").addEventListener("keydown", event => { if (event.key === "Enter") loadOrders(); });
+  $("refreshDevicesButton").addEventListener("click", loadDevices);
+  $("closeDetailButton").addEventListener("click", () => $("orderDetail").classList.add("hidden"));
   $("logoutButton").addEventListener("click", async () => {
-    $("logoutButton").disabled = true;
-    try {
-      await api("/api/admin/logout", { method: "POST" });
-    } catch (_) {
-      // The server must revoke the cookie/session; the UI still returns to login.
-    } finally {
-      $("logoutButton").disabled = false;
-      showLogin("از پنل خارج شدی.");
-    }
+    try { await api("/api/admin/logout", { method: "POST", body: "{}" }); } catch (_) {}
+    currentOrder = null; show("login", "از پنل خارج شدی.");
   });
-
   async function restoreSession() {
-    try {
-      const session = await api("/api/admin/session");
-      if (session.authenticated) {
-        showDashboard(session);
-        await loadOrders();
-      }
-    } catch (_) {
-      // Unauthenticated visitors remain on the login view.
-    }
+    try { const session = await api("/api/admin/session"); if (session.authenticated) { showDashboard(session); await Promise.all([loadOrders(), loadDevices()]); } }
+    catch (_) { show("login"); }
   }
-
   restoreSession();
 })();
