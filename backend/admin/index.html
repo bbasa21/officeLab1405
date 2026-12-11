@@ -16,10 +16,9 @@
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="./" aria-label="مدیریت آفیس‌لب">
-        <span class="brand-mark">OL</span>
-        <span><b>OfficeLab</b><small>پنل مدیریت</small></span>
+        <span class="brand-mark">OL</span><span><b>OfficeLab</b><small>پنل مدیریت</small></span>
       </a>
-      <span class="secure-label"><i></i> محیط مدیریت</span>
+      <span class="secure-label"><i></i> محیط مدیریت امن</span>
     </header>
 
     <section class="login-card" id="loginView" aria-labelledby="loginTitle">
@@ -28,9 +27,7 @@
       <p class="muted">برای دسترسی به سفارش‌ها، وارد حساب مدیریت شو.</p>
       <form id="loginForm" autocomplete="on">
         <label for="adminPassword">رمز مدیریت</label>
-        <input id="adminPassword" name="password" type="password"
-          autocomplete="current-password" required minlength="12"
-          placeholder="رمز محرمانه مدیریت" />
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" required minlength="12" placeholder="رمز محرمانه مدیریت">
         <button class="primary-button" type="submit" id="loginButton">ورود امن</button>
         <p class="form-message" id="loginMessage" role="status" aria-live="polite"></p>
       </form>
@@ -44,11 +41,11 @@
       <p class="muted">این مرحله را فقط روی گوشی و کامپیوتر خودت انجام بده.</p>
       <form id="enrollForm" autocomplete="off">
         <label for="enrollPassword">رمز مدیریت</label>
-        <input id="enrollPassword" type="password" required minlength="12" autocomplete="current-password" />
-        <label for="enrollmentSecret" style="margin-top:14px">کد محرمانه ثبت دستگاه</label>
-        <input id="enrollmentSecret" type="password" required minlength="32" autocomplete="off" />
-        <label for="deviceLabelInput" style="margin-top:14px">نام نمایشی دستگاه</label>
-        <input id="deviceLabelInput" type="text" required maxlength="60" placeholder="مثلاً گوشی شخصی یا کامپیوتر" />
+        <input id="enrollPassword" type="password" required minlength="12" autocomplete="current-password">
+        <label for="enrollmentSecret">کد محرمانه ثبت دستگاه</label>
+        <input id="enrollmentSecret" type="password" required minlength="32" autocomplete="off">
+        <label for="deviceLabelInput">نام نمایشی دستگاه</label>
+        <input id="deviceLabelInput" type="text" required maxlength="60" placeholder="مثلاً گوشی شخصی یا کامپیوتر">
         <button class="primary-button" id="enrollButton" type="submit">ثبت امن دستگاه</button>
         <p class="form-message" id="enrollMessage" role="status" aria-live="polite"></p>
       </form>
@@ -57,11 +54,7 @@
 
     <section class="dashboard hidden" id="dashboardView" aria-labelledby="dashboardTitle">
       <div class="welcome-row">
-        <div>
-          <div class="eyebrow">OVERVIEW</div>
-          <h1 id="dashboardTitle">مدیریت سفارش‌ها</h1>
-          <p class="muted" id="deviceLabel">دستگاه تأییدشده</p>
-        </div>
+        <div><div class="eyebrow">OVERVIEW</div><h1 id="dashboardTitle">مدیریت سفارش‌ها</h1><p class="muted" id="deviceLabel">دستگاه تأییدشده</p></div>
         <button class="quiet-button" id="logoutButton" type="button">خروج امن</button>
       </div>
 
@@ -69,18 +62,34 @@
         <article class="stat"><span>در انتظار بررسی</span><b id="pendingCount">—</b></article>
         <article class="stat"><span>تأییدشده</span><b id="acceptedCount">—</b></article>
         <article class="stat"><span>ردشده</span><b id="rejectedCount">—</b></article>
+        <article class="stat"><span>تکمیل‌شده</span><b id="completedCount">—</b></article>
+        <article class="stat"><span>لغوشده</span><b id="cancelledCount">—</b></article>
       </div>
 
-      <div class="orders-heading">
-        <h2>آخرین سفارش‌ها</h2>
-        <button class="quiet-button" id="refreshButton" type="button">به‌روزرسانی</button>
-      </div>
-      <div class="orders-list" id="ordersList">
-        <div class="empty-state">برای دریافت سفارش‌ها، اتصال امن به سرور لازم است.</div>
-      </div>
-      <p class="form-message" id="dashboardMessage" role="status" aria-live="polite"></p>
+      <section class="panel-section">
+        <div class="orders-heading"><h2>سفارش‌ها</h2><button class="quiet-button" id="refreshButton" type="button">به‌روزرسانی</button></div>
+        <div class="filters">
+          <input id="searchOrders" type="search" placeholder="جست‌وجو با کد، نام یا شماره تماس" aria-label="جست‌وجوی سفارش">
+          <select id="statusFilter" aria-label="فیلتر وضعیت">
+            <option value="">همه وضعیت‌ها</option><option value="pending">در انتظار بررسی</option><option value="accepted">تأییدشده</option><option value="rejected">ردشده</option><option value="completed">تکمیل‌شده</option><option value="cancelled">لغوشده</option>
+          </select>
+          <button class="quiet-button" id="applyFiltersButton" type="button">اعمال فیلتر</button>
+        </div>
+        <div class="orders-list" id="ordersList"><div class="empty-state">برای دریافت سفارش‌ها، اتصال امن به سرور لازم است.</div></div>
+        <p class="form-message" id="dashboardMessage" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="detail-panel hidden" id="orderDetail" aria-labelledby="detailTitle">
+        <div class="orders-heading"><h2 id="detailTitle">جزئیات سفارش</h2><button class="quiet-button" id="closeDetailButton" type="button">بستن</button></div>
+        <div id="orderDetailContent"></div>
+      </section>
+
+      <section class="panel-section device-section">
+        <div class="orders-heading"><div><h2>دستگاه‌های مجاز</h2><p class="muted">دسترسی دستگاه دیگر را در صورت نیاز لغو کن.</p></div><button class="quiet-button" id="refreshDevicesButton" type="button">به‌روزرسانی</button></div>
+        <div id="devicesList" class="devices-list"><div class="empty-state">برای مشاهده دستگاه‌ها وارد پنل شو.</div></div>
+        <p class="form-message" id="devicesMessage" role="status" aria-live="polite"></p>
+      </section>
     </section>
-
     <footer>© OfficeLab · دسترسی فقط برای دستگاه‌های تأییدشده</footer>
   </main>
 </body>
