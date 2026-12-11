@@ -28,7 +28,11 @@ A rejected order must have a non-empty `rejection_reason`. The API must enforce 
 - Apply rate limits to password/enrollment attempts and use generic authentication errors.
 - Device labels are for the owner's convenience only; they do not grant access.
 
-The browser-to-Worker credential transport must be selected and tested before implementing the login API. The current GitHub Pages origin and the Worker origin are different origins, so cookie/CORS behavior and browser privacy restrictions must be handled deliberately. Do not assume a cross-origin cookie will work on every phone/browser.
+## Recommended browser/session deployment
+
+Serve the admin panel and its API from the same dedicated HTTPS Worker origin. This avoids depending on cross-site cookies between the GitHub Pages domain and a separate Worker domain. The login API can then issue a `Secure; HttpOnly; SameSite=Strict` session cookie, with CSRF protection on state-changing requests. Do not store admin passwords or long-lived device credentials in page JavaScript or localStorage.
+
+The public customer website can remain on GitHub Pages and call only the public order-submission endpoints. Admin endpoints must reject requests without a valid server-verified session and an active enrolled device.
 
 ## Migration order
 
@@ -39,7 +43,7 @@ The browser-to-Worker credential transport must be selected and tested before im
 
 1. Create a Cloudflare D1 database and apply the migrations in order.
 2. Create a private Cloudflare R2 bucket for order attachments.
-3. Bind D1 and R2 to a dedicated order API Worker. Do not expose R2 objects through public URLs.
+3. Bind D1 and R2 to a dedicated order API Worker. Serve the admin UI from this same Worker origin and do not expose R2 objects through public URLs.
 4. Configure admin authentication and SMS.ir production credentials as Worker secrets. Never put secrets in GitHub Pages JavaScript.
 5. Confirm SMS.ir production template IDs and transactional delivery before enabling live notifications.
 
