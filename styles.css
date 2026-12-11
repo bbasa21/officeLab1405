@@ -530,3 +530,217 @@ a.contact-method:hover {
     font-size: 10px;
   }
 }
+
+
+/* OfficeLab - Responsive hardening for tablets and small phones */
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+  }
+
+  .hero-copy,
+  .hero-art {
+    min-width: 0;
+  }
+
+  .hero-art {
+    width: 100%;
+    height: clamp(280px, 68vw, 370px);
+    margin-top: 8px;
+    transform: none;
+  }
+
+  .orbit-one {
+    width: min(450px, 100%);
+    height: min(270px, 62vw);
+  }
+
+  .orbit-two {
+    width: min(370px, 92%);
+    height: min(360px, 92vw);
+  }
+
+  .main-tile {
+    width: min(390px, calc(100% - 34px));
+  }
+
+  .portfolio-teaser-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .hero {
+    padding-top: 42px;
+  }
+
+  .hero h1 {
+    font-size: clamp(34px, 8.5vw, 44px);
+    letter-spacing: -1.2px;
+  }
+
+  .hero-art {
+    height: clamp(260px, 78vw, 330px);
+    overflow: hidden;
+  }
+
+  .float-card {
+    gap: 7px;
+    padding: 9px 11px;
+  }
+
+  .float-ppt { right: 0; }
+  .float-xls { right: 2%; }
+  .float-doc { left: 0; }
+
+  .trust-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .service-grid,
+  .portfolio-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-placeholder {
+    min-width: 0;
+  }
+
+  .product-placeholder > div:nth-child(2) {
+    min-width: 0;
+  }
+
+  .contact-panel,
+  .contact-method,
+  .portfolio-project-info {
+    min-width: 0;
+  }
+
+  .contact-method-copy {
+    overflow-wrap: anywhere;
+  }
+
+  .ai-chat-panel {
+    min-height: 0;
+    height: min(620px, calc(100dvh - 105px));
+    max-height: calc(100dvh - 105px);
+  }
+
+  .ai-chat {
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 420px) {
+  .section-wrap,
+  .site-header {
+    width: calc(100% - 28px);
+  }
+
+  .hero h1 {
+    font-size: clamp(32px, 9vw, 38px);
+  }
+
+  .hero-lead {
+    font-size: 13px;
+  }
+
+  .hero-art {
+    height: 270px;
+  }
+
+  .main-tile {
+    height: 250px;
+  }
+
+  .tile-content {
+    padding: 22px;
+  }
+
+  .mock-title {
+    font-size: clamp(25px, 8vw, 31px);
+  }
+
+  .float-card b {
+    font-size: 10px;
+  }
+
+  .float-card small {
+    font-size: 8px;
+  }
+
+  .trust-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .trust-strip div {
+    align-items: flex-start;
+  }
+
+  .trust-strip span {
+    text-align: right;
+  }
+
+  .section-heading h2 {
+    font-size: 23px;
+  }
+
+  .portfolio-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-panel {
+    padding: 24px 17px;
+  }
+
+  .contact-method {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .contact-method-copy b {
+    font-size: 12px;
+  }
+
+  .contact-method-copy span {
+    font-size: 9px;
+  }
+
+  .ai-chat-panel {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    height: min(600px, calc(100dvh - 96px));
+    max-height: calc(100dvh - 96px);
+  }
+}
+
+@media (max-width: 350px) {
+  .hero-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .hero-actions .button {
+    width: 100%;
+  }
+
+  .float-card {
+    padding: 7px 8px;
+  }
+
+  .file-icon {
+    width: 28px;
+    height: 29px;
+  }
+
+  .launch-note {
+    gap: 8px;
+  }
+
+  .launch-note p {
+    font-size: 10px;
+  }
+}
