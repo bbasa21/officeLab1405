@@ -45,6 +45,8 @@ export default {
       if (decisionMatch && request.method === "POST") return await decideOrder(request, env, decisionMatch[1]);
       const statusMatch = url.pathname.match(/^\/api\/admin\/orders\/(OL-[0-9]+)\/status$/);
       if (statusMatch && request.method === "POST") return await updateOrderStatus(request, env, statusMatch[1]);
+      const smsRetryMatch = url.pathname.match(/^\\/api\\/admin\\/sms\\/([a-f0-9-]+)\\/retry$/i);
+      if (smsRetryMatch && request.method === "POST") return await retrySms(request, env, smsRetryMatch[1]);
       const fileMatch = url.pathname.match(/^\/api\/admin\/files\/([a-f0-9-]+)$/i);
       if (fileMatch && request.method === "GET") return await downloadOrderFile(request, env, fileMatch[1]);
       if (url.pathname === "/api/admin/devices" && request.method === "GET") return await listDevices(request, env);
@@ -252,9 +254,10 @@ async function getOrderDetail(request, env, orderCode) {
   const auth = await requireAdmin(request, env); if (auth.response) return auth.response;
   const order = await env.DB.prepare("SELECT * FROM orders WHERE order_code=?").bind(orderCode).first();
   if (!order) return json({ error: "not_found" }, 404);
-  const [events, files] = await Promise.all([
+  const [events, files, smsRows] = await Promise.all([
     env.DB.prepare("SELECT event_type AS eventType,from_status AS fromStatus,to_status AS toStatus,actor_type AS actorType,actor_label AS actorLabel,message,created_at AS createdAt FROM order_events WHERE order_id=? ORDER BY created_at ASC").bind(order.id).all(),
-    env.DB.prepare("SELECT id,original_name AS originalName,content_type AS contentType,size_bytes AS sizeBytes,created_at AS createdAt FROM order_files WHERE order_id=? ORDER BY created_at ASC").bind(order.id).all()
+    env.DB.prepare("SELECT id,original_name AS originalName,content_type AS contentType,size_bytes AS sizeBytes,created_at AS createdAt FROM order_files WHERE order_id=? ORDER BY created_at ASC").bind(order.id).all(),
+    env.DB.prepare("SELECT id,message_kind AS kind,status,attempts,last_error AS lastError,sent_at AS sentAt,recipient_phone AS recipientPhone FROM sms_outbox WHERE order_id=? ORDER BY created_at ASC").bind(order.id).all()
   ]);
   let details = {}; try { details = JSON.parse(order.details_json || "{}"); } catch (_) {}
   return json({ order: {
@@ -263,7 +266,7 @@ async function getOrderDetail(request, env, orderCode) {
     details, customerNote: order.customer_note, requestedDeadline: order.requested_deadline,
     status: order.status, statusLabel: STATUS_LABELS[order.status], rejectionReason: order.rejection_reason,
     createdAt: order.created_at, updatedAt: order.updated_at, reviewedAt: order.reviewed_at
-  }, events: events.results || [], files: files.results || [] });
+  }, events: events.results || [], files: files.results || [], sms: smsRows.results || [] });
 }
 function normalizePhone(value) {
   let phone = String(value || "").replace(/[^\d+]/g, "");
@@ -451,7 +454,7 @@ async function processSmsQueue(env) {
         body: JSON.stringify({ mobile: item.recipient_phone, templateId: Number(item.template_id), parameters: JSON.parse(item.parameters_json || "[]") })
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok || (typeof result.status === "number" && result.status !== 1)) throw new Error("sms_provider_rejected");
+      if (!response.ok || Number(result.status) !== 1) throw new Error("sms_provider_rejected");
       await env.DB.prepare("UPDATE sms_outbox SET status='sent',provider_message_id=?,last_error=NULL,sent_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),next_attempt_at=NULL WHERE id=?")
         .bind(String(result.data?.messageId || result.data?.message_id || ""), item.id).run();
     } catch (error) {
