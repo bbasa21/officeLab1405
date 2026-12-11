@@ -269,10 +269,15 @@ async function getOrderDetail(request, env, orderCode) {
   }, events: events.results || [], files: files.results || [], sms: smsRows.results || [] });
 }
 function normalizePhone(value) {
-  let phone = String(value || "").replace(/[^\d+]/g, "");
+  const fa = "۰۱۲۳۴۵۶۷۸۹", ar = "٠١٢٣٤٥٦٧٨٩";
+  const digits = String(value || "").replace(/[۰-۹٠-٩]/g, digit => {
+    const faIndex = fa.indexOf(digit), arIndex = ar.indexOf(digit);
+    return String(faIndex >= 0 ? faIndex : arIndex);
+  });
+  let phone = digits.replace(/[^\\d+]/g, "");
   if (phone.startsWith("+98")) phone = "0" + phone.slice(3);
   else if (phone.startsWith("98") && phone.length === 12) phone = "0" + phone.slice(2);
-  return /^09\d{9}$/.test(phone) ? phone : "";
+  return /^09\\d{9}$/.test(phone) ? phone : "";
 }
 function safeFileName(name) {
   return String(name || "file").replace(/[\\\/\u0000-\u001f\u007f]/g, "_").replace(/\s+/g, " ").slice(0, 120) || "file";
