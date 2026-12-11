@@ -115,9 +115,34 @@ function constantTimeEqual(a, b) {
   return diff === 0;
 }
 async function readBody(request) {
-  const length = Number(request.headers.get("Content-Length") || 0);
-  if (length > 4096) throw new Error("body_too_large");
-  const data = await request.json();
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > 4096 || !request.body) throw new Error("body_too_large");
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 4096) {
+        await reader.cancel();
+        throw new Error("body_too_large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  let data;
+  try { data = JSON.parse(new TextDecoder().decode(bytes)); }
+  catch (_) { throw new Error("invalid_json"); }
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("invalid_body");
   return data;
 }
