@@ -1,50 +1,39 @@
-# OfficeLab Order System — database foundation
+# OfficeLab Order System
 
-This directory contains database migrations for the order workflow and admin-device allowlist.
+This directory contains the D1 schema, migrations and dedicated Worker for the customer order workflow and private admin panel.
 
 ## Tables
-
 - `orders`: customer details, service-specific JSON details, current status and rejection reason.
-- `order_events`: append-only order history.
-- `order_files`: private R2 object metadata. The object key is never a public URL.
-- `sms_outbox`: durable SMS queue with deduplication and retry state. An SMS failure must not roll back or delete an order.
-- `admin_devices`: explicitly enrolled admin devices. The device label and user-agent hint are informational only; authentication relies on a random device credential whose hash is stored server-side.
-- `admin_sessions`: revocable, expiring sessions associated with an enrolled device. Only token hashes are stored.
+- `order_events`: order history and administrative decisions.
+- `order_files`: private R2 object metadata; object keys are not public URLs.
+- `sms_outbox`: durable SMS queue with deduplication and retry state.
+- `admin_devices` and `admin_sessions`: enrolled devices and revocable expiring sessions.
+- `admin_auth_attempts`: login/enrollment rate-limit buckets.
+- `order_counters`: unique sequential order-code allocation beginning at OL-10025.
+- `public_order_attempts`: per-IP public order submission throttling.
 
-## Status rules
-
-Allowed order statuses: `pending`, `accepted`, `rejected`, `completed`, `cancelled`.
-
-A rejected order must have a non-empty `rejection_reason`. The API must enforce valid transitions and write an `order_events` row in the same D1 batch as each status change.
+## Workflow
+Allowed statuses: `pending`, `accepted`, `rejected`, `completed`, `cancelled`. Rejection requires a non-empty reason. Customers cannot set or change status. Admin decisions/status transitions create history events. SMS is queued separately and must never roll back or delete an order.
 
 ## Admin access model
+- Intended for the owner's current phone and computer (maximum two active devices).
+- Device name, User-Agent, IP and screen size are display/diagnostic data, never proof of identity.
+- Server verifies a random device credential and separate expiring session; D1 stores hashes only.
+- Initial enrollment requires the admin password plus a high-entropy enrollment secret.
+- Revoking a device revokes its active sessions. A lost-device recovery procedure must be finalized before production.
+- Admin secrets never belong in GitHub Pages JavaScript or repository files.
 
-- The admin panel is intended for the owner's current phone and computer.
-- A device name, browser user-agent, IP address, or screen size is never accepted as proof of identity; these values can be changed or spoofed.
-- The server verifies a high-entropy random device credential and a separate expiring session. Only hashes of these credentials belong in D1.
-- Initial enrollment must require the admin password plus a one-time enrollment secret. After the two intended devices are enrolled, enrollment is disabled.
-- A new device remains denied until the owner deliberately re-enables enrollment and approves it. Revoking a device must also revoke its active sessions.
-- The admin password, enrollment secret, and all signing secrets belong in server-side secrets only. Never put them in GitHub Pages JavaScript or commit them to this repository.
-- Apply rate limits to password/enrollment attempts and use generic authentication errors.
-- Device labels are for the owner's convenience only; they do not grant access.
+## Public order form and files
+The GitHub Pages form submits multipart data to `POST /api/public/orders` on the dedicated Worker. The Worker accepts only the configured `PUBLIC_ORIGIN`, validates fields and file types/signatures, and stores attachments in a private R2 bucket. Current limits: 5 files/order, 10 MiB/file, 25 MiB aggregate. The admin download endpoint requires a valid admin session. This is basic type/signature validation, not malware scanning.
 
-## Recommended browser/session deployment
-
-Serve the admin panel and its API from the same dedicated HTTPS Worker origin. This avoids depending on cross-site cookies between the GitHub Pages domain and a separate Worker domain. The login API can then issue a `Secure; HttpOnly; SameSite=Strict` session cookie, with CSRF protection on state-changing requests. Do not store admin passwords or long-lived device credentials in page JavaScript or localStorage.
-
-The public customer website can remain on GitHub Pages and call only the public order-submission endpoints. Admin endpoints must reject requests without a valid server-verified session and an active enrolled device.
+## SMS
+The Worker uses SMS.ir Verify via a durable outbox and scheduled retry handler. Production SMS must remain disabled until SMS.ir confirms the production key, approved templates, variable names, transactional eligibility and delivery behavior. Template IDs and phone number are configured as Worker secrets; the API key is never sent to the browser.
 
 ## Migration order
+1. `schema.sql`
+2. `migrations/002_admin_devices.sql`
+3. `migrations/003_admin_auth_attempts.sql`
+4. `migrations/004_order_submission.sql`
 
-1. Apply `schema.sql`.
-2. Apply `migrations/002_admin_devices.sql`.
-
-## Deployment prerequisites
-
-1. Create a Cloudflare D1 database and apply the migrations in order.
-2. Create a private Cloudflare R2 bucket for order attachments.
-3. Bind D1 and R2 to a dedicated order API Worker. Serve the admin UI from this same Worker origin and do not expose R2 objects through public URLs.
-4. Configure admin authentication and SMS.ir production credentials as Worker secrets. Never put secrets in GitHub Pages JavaScript.
-5. Confirm SMS.ir production template IDs and transactional delivery before enabling live notifications.
-
-These migrations do not deploy a production API, activate admin login, or enable the customer-facing order form.
+## Deployment boundary
+The Worker, D1 and R2 resources have not been deployed by this PR. Follow `worker/SETUP.md` for resource creation and staging verification. The website's `ORDER_API_BASE` intentionally remains a placeholder until the final Worker origin is known. No merge or deployment is implied by these source changes.
