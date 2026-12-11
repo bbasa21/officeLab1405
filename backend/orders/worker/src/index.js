@@ -55,17 +55,19 @@ async function serveAsset(request, env, path) {
 }
 
 function json(data, status = 200, extra = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store, private",
-      "Pragma": "no-cache",
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "no-referrer",
-      ...extra
-    }
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store, private",
+    "Pragma": "no-cache",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer"
   });
+  for (const [key, value] of Object.entries(extra)) {
+    if (key.toLowerCase() === "set-cookie" && Array.isArray(value)) {
+      for (const item of value) headers.append("Set-Cookie", item);
+    } else headers.set(key, value);
+  }
+  return new Response(JSON.stringify(data), { status, headers });
 }
 function corsHeaders() { return { "Cache-Control": "no-store" }; }
 function validOrigin(request, env) {
@@ -172,8 +174,10 @@ async function enroll(request, env) {
   if (!label) return json({ error: "invalid_device_label" }, 400);
   const deviceKey = randomToken();
   const deviceId = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO admin_devices(id, label, device_key_hash, user_agent_hint) VALUES(?, ?, ?, ?)")
-    .bind(deviceId, label, await sha256(deviceKey), (request.headers.get("User-Agent") || "").slice(0, 300)).run();
+  const inserted = await env.DB.prepare(
+    "INSERT INTO admin_devices(id, label, device_key_hash, user_agent_hint) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM admin_devices WHERE revoked_at IS NULL) < 2"
+  ).bind(deviceId, label, await sha256(deviceKey), (request.headers.get("User-Agent") || "").slice(0, 300)).run();
+  if (!inserted.meta?.changes) return json({ error: "enrollment_closed" }, 403);
   const sessionToken = await createSession(env, deviceId);
   await recordSuccess(request, env, "enroll");
   return json({ authenticated: true, deviceLabel: label }, 200, {
