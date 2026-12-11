@@ -349,6 +349,52 @@
     <span>© <span id="year"></span> OfficeLab</span>
   </footer>
 
+
+  <!-- OfficeLab AI Assistant -->
+  <div class="ai-chat" id="aiChat">
+    <button class="ai-chat-launcher" id="aiChatLauncher"
+      type="button" aria-label="گفت‌وگو با دستیار هوشمند آفیس‌لب"
+      aria-expanded="false" aria-controls="aiChatPanel">
+      <span class="ai-chat-launcher-icon" aria-hidden="true">✦</span>
+      <span class="ai-chat-launcher-label">دستیار هوشمند</span>
+    </button>
+
+    <section class="ai-chat-panel" id="aiChatPanel"
+      role="dialog" aria-modal="false" aria-labelledby="aiChatTitle" hidden>
+      <header class="ai-chat-header">
+        <div class="ai-chat-brand">
+          <span class="ai-chat-avatar" aria-hidden="true">OL</span>
+          <span>
+            <strong id="aiChatTitle">دستیار هوشمند آفیس‌لب</strong>
+            <small><i></i> آماده پاسخ‌گویی</small>
+          </span>
+        </div>
+        <button class="ai-chat-close" id="aiChatClose"
+          type="button" aria-label="بستن گفت‌وگو">×</button>
+      </header>
+
+      <div class="ai-chat-messages" id="aiChatMessages"
+        role="log" aria-live="polite" aria-relevant="additions">
+        <div class="ai-chat-message assistant">
+          <div class="ai-chat-bubble">
+            سلام! 👋 به آفیس‌لب خوش اومدی.
+            من دستیار هوشمند آفیس‌لب هستم. درباره خدمات، نمونه‌کارها یا نحوه سفارش هر سؤالی داری بپرس.
+          </div>
+        </div>
+      </div>
+
+      <form class="ai-chat-form" id="aiChatForm">
+        <label class="sr-only" for="aiChatInput">پیام شما</label>
+        <textarea id="aiChatInput" rows="1" maxlength="2000"
+          placeholder="پیامت رو اینجا بنویس..." required></textarea>
+        <button id="aiChatSend" type="submit" aria-label="ارسال پیام">
+          <span aria-hidden="true">➤</span>
+        </button>
+      </form>
+      <p class="ai-chat-footnote">پاسخ‌ها با هوش مصنوعی تولید می‌شوند؛ اطلاعات سفارش پس از بررسی تأیید می‌شود.</p>
+    </section>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>
