@@ -467,3 +467,66 @@ a.contact-method:hover {
     transition: none !important;
   }
 }
+
+
+/* Homepage development announcement */
+.launch-note {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 18px;
+  padding: 14px 18px;
+  border: 1px solid #4ce0d02b;
+  border-radius: 16px;
+  background: linear-gradient(105deg, #10283a, #142238 68%, #18233b);
+  color: var(--text);
+}
+.launch-note-icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #4ce0d018;
+  color: var(--cyan);
+  font-size: 19px;
+}
+.launch-note p {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.9;
+}
+.launch-note p strong {
+  margin-left: 5px;
+  color: var(--text);
+}
+.launch-note > a {
+  flex: none;
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.launch-note > a span { margin-right: 4px; }
+@media (max-width: 650px) {
+  .launch-note {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 9px 11px;
+    margin-top: 12px;
+    padding: 12px;
+  }
+  .launch-note-icon { width: 32px; height: 32px; }
+  .launch-note p {
+    flex: 1 1 calc(100% - 45px);
+    font-size: 11px;
+  }
+  .launch-note > a {
+    margin-right: 43px;
+    font-size: 10px;
+  }
+}
