@@ -8,7 +8,7 @@ database_name = "REPLACE_WITH_D1_DATABASE_NAME"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
 [assets]
-directory = "../admin"
+directory = "../../admin"
 binding = "ASSETS"
 run_worker_first = true
 
