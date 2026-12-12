@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1224">
+  <meta name="robots" content="noindex,nofollow">
+  <title>مدیریت آفیس‌لب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css">
+  <script src="./admin.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="مدیریت آفیس‌لب">
+        <span class="brand-mark">OL</span><span><b>OfficeLab</b><small>پنل مدیریت</small></span>
+      </a>
+      <span class="secure-label"><i></i> محیط مدیریت امن</span>
+    </header>
+
+    <section class="login-card" id="loginView" aria-labelledby="loginTitle">
+      <div class="eyebrow">PRIVATE WORKSPACE</div>
+      <h1 id="loginTitle">خوش برگشتی 👋</h1>
+      <p class="muted">برای دسترسی به سفارش‌ها، وارد حساب مدیریت شو.</p>
+      <form id="loginForm" autocomplete="on">
+        <label for="adminPassword">رمز مدیریت</label>
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" required minlength="12" placeholder="رمز محرمانه مدیریت">
+        <button class="primary-button" type="submit" id="loginButton">ورود امن</button>
+        <p class="form-message" id="loginMessage" role="status" aria-live="polite"></p>
+      </form>
+      <button class="quiet-button" id="showEnrollButton" type="button">ثبت اولیه این دستگاه</button>
+      <p class="footnote">ثبت دستگاه فقط با رمز مدیریت و کد محرمانه اولیه انجام می‌شود.</p>
+    </section>
+
+    <section class="login-card hidden" id="enrollView" aria-labelledby="enrollTitle">
+      <div class="eyebrow">DEVICE ENROLLMENT</div>
+      <h1 id="enrollTitle">ثبت دستگاه مجاز</h1>
+      <p class="muted">این مرحله را فقط روی گوشی و کامپیوتر خودت انجام بده.</p>
+      <form id="enrollForm" autocomplete="off">
+        <label for="enrollPassword">رمز مدیریت</label>
+        <input id="enrollPassword" type="password" required minlength="12" autocomplete="current-password">
+        <label for="enrollmentSecret">کد محرمانه ثبت دستگاه</label>
+        <input id="enrollmentSecret" type="password" required minlength="32" autocomplete="off">
+        <label for="deviceLabelInput">نام نمایشی دستگاه</label>
+        <input id="deviceLabelInput" type="text" required maxlength="60" placeholder="مثلاً گوشی شخصی یا کامپیوتر">
+        <button class="primary-button" id="enrollButton" type="submit">ثبت امن دستگاه</button>
+        <p class="form-message" id="enrollMessage" role="status" aria-live="polite"></p>
+      </form>
+      <button class="quiet-button" id="backToLoginButton" type="button">بازگشت به ورود</button>
+    </section>
+
+    <section class="dashboard hidden" id="dashboardView" aria-labelledby="dashboardTitle">
+      <div class="welcome-row">
+        <div><div class="eyebrow">OVERVIEW</div><h1 id="dashboardTitle">مدیریت سفارش‌ها</h1><p class="muted" id="deviceLabel">دستگاه تأییدشده</p></div>
+        <button class="quiet-button" id="logoutButton" type="button">خروج امن</button>
+      </div>
+
+      <div class="stats">
+        <article class="stat"><span>در انتظار بررسی</span><b id="pendingCount">—</b></article>
+        <article class="stat"><span>تأییدشده</span><b id="acceptedCount">—</b></article>
+        <article class="stat"><span>ردشده</span><b id="rejectedCount">—</b></article>
+        <article class="stat"><span>تکمیل‌شده</span><b id="completedCount">—</b></article>
+        <article class="stat"><span>لغوشده</span><b id="cancelledCount">—</b></article>
+      </div>
+
+      <section class="panel-section">
+        <div class="orders-heading"><h2>سفارش‌ها</h2><button class="quiet-button" id="refreshButton" type="button">به‌روزرسانی</button></div>
+        <div class="filters">
+          <input id="searchOrders" type="search" placeholder="جست‌وجو با کد، نام یا شماره تماس" aria-label="جست‌وجوی سفارش">
+          <select id="statusFilter" aria-label="فیلتر وضعیت">
+            <option value="">همه وضعیت‌ها</option><option value="pending">در انتظار بررسی</option><option value="accepted">تأییدشده</option><option value="rejected">ردشده</option><option value="completed">تکمیل‌شده</option><option value="cancelled">لغوشده</option>
+          </select>
+          <button class="quiet-button" id="applyFiltersButton" type="button">اعمال فیلتر</button>
+        </div>
+        <div class="orders-list" id="ordersList"><div class="empty-state">برای دریافت سفارش‌ها، اتصال امن به سرور لازم است.</div></div>
+        <p class="form-message" id="dashboardMessage" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="detail-panel hidden" id="orderDetail" aria-labelledby="detailTitle">
+        <div class="orders-heading"><h2 id="detailTitle">جزئیات سفارش</h2><button class="quiet-button" id="closeDetailButton" type="button">بستن</button></div>
+        <div id="orderDetailContent"></div>
+      </section>
+
+      <section class="panel-section device-section">
+        <div class="orders-heading"><div><h2>دستگاه‌های مجاز</h2><p class="muted">دسترسی دستگاه دیگر را در صورت نیاز لغو کن.</p></div><button class="quiet-button" id="refreshDevicesButton" type="button">به‌روزرسانی</button></div>
+        <div id="devicesList" class="devices-list"><div class="empty-state">برای مشاهده دستگاه‌ها وارد پنل شو.</div></div>
+        <p class="form-message" id="devicesMessage" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+    <footer>© OfficeLab · دسترسی فقط برای دستگاه‌های تأییدشده</footer>
+  </main>
+</body>
+</html>
