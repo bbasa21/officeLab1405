@@ -312,7 +312,7 @@
         <div class="service-fields" id="powerpointFields">
           <h3>جزئیات پاورپوینت</h3>
           <div class="order-form-grid">
-            <div class="form-field"><label for="pptTopic">موضوع ارائه</label><input id="pptTopic" data-detail="topic" placeholder="موضوع و عنوان پاورپوینت"></div>
+            <div class="form-field"><label for="pptTopic">موضوع ارائه</label><input id="pptTopic" data-detail="topic" data-required="true" placeholder="موضوع و عنوان پاورپوینت"></div>
             <div class="form-field"><label for="pptSlides">تعداد اسلاید</label><input id="pptSlides" data-detail="slideCount" type="number" min="1" max="200" placeholder="مثلاً ۱۵"></div>
             <div class="form-field"><label for="pptContent">وضعیت محتوا</label><select id="pptContent" data-detail="contentStatus"><option value="ready">متن آماده دارم</option><option value="needs_preparation">نیاز به تهیه محتوا دارم</option><option value="partial">بخشی از محتوا آماده است</option></select></div>
             <div class="form-field"><label for="pptStyle">سبک طراحی</label><input id="pptStyle" data-detail="designStyle" placeholder="رسمی، آموزشی، مینیمال و…"></div>
@@ -323,7 +323,7 @@
         <div class="service-fields hidden" id="wordFields">
           <h3>جزئیات سند Word</h3>
           <div class="order-form-grid">
-            <div class="form-field"><label for="wordType">نوع سند</label><input id="wordType" data-detail="documentType" placeholder="تحقیق، گزارش، جزوه و…"></div>
+            <div class="form-field"><label for="wordType">نوع سند</label><input id="wordType" data-detail="documentType" data-required="true" placeholder="تحقیق، گزارش، جزوه و…"></div>
             <div class="form-field"><label for="wordPages">تعداد صفحات تقریبی</label><input id="wordPages" data-detail="pageCount" type="number" min="1" max="1000"></div>
             <div class="form-field"><label for="wordContent">وضعیت متن</label><select id="wordContent" data-detail="contentStatus"><option value="ready">متن آماده است</option><option value="typing">نیاز به تایپ دارد</option><option value="editing">نیاز به ویرایش دارد</option></select></div>
             <div class="form-field"><label for="wordLayout">فونت و صفحه‌آرایی</label><input id="wordLayout" data-detail="layoutPreferences" placeholder="فونت، فاصله خطوط و…"></div>
@@ -333,7 +333,7 @@
         <div class="service-fields hidden" id="excelFields">
           <h3>جزئیات فایل Excel</h3>
           <div class="order-form-grid">
-            <div class="form-field"><label for="excelUse">کاربرد فایل</label><input id="excelUse" data-detail="useCase" placeholder="مدیریت هزینه، انبار، فروش و…"></div>
+            <div class="form-field"><label for="excelUse">کاربرد فایل</label><input id="excelUse" data-detail="useCase" data-required="true" placeholder="مدیریت هزینه، انبار، فروش و…"></div>
             <div class="form-field"><label for="excelData">وضعیت داده‌ها</label><select id="excelData" data-detail="dataStatus"><option value="ready">داده‌ها آماده‌اند</option><option value="needs_template">قالب ورود داده لازم دارم</option><option value="sample">فقط نمونه داده دارم</option></select></div>
             <div class="form-field full-field"><label for="excelFeatures">فرمول‌ها، گزارش‌ها و نمودارهای موردنیاز</label><textarea id="excelFeatures" data-detail="features" rows="3" placeholder="امکانات موردنیاز را توضیح بده…"></textarea></div>
           </div>
