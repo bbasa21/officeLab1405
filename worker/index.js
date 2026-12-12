@@ -152,7 +152,7 @@ async function authenticate(request, env) {
   const token = bearer(request);
   if (!token || token.length < 32) return null;
   const hash = await sha256(token);
-  const row = await env.DB.prepare("SELECT s.admin_id, a.email FROM admin_sessions s JOIN admins a ON a.id=s.admin_id WHERE s.token_hash=? AND s.expires_at > datetime('now')").bind(hash).first();
+  const row = await env.DB.prepare("SELECT s.admin_id, a.email FROM admin_sessions s JOIN admins a ON a.id=s.admin_id WHERE s.token_hash=? AND s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(hash).first();
   return row ? { id: row.admin_id, email: row.email } : null;
 }
 async function login(request, env, origin, allowed) {
