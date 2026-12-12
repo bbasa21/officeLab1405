@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const workerSource = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
-const adminSource = await readFile(new URL("../../admin/admin.js", import.meta.url), "utf8");
+const adminSource = await readFile(new URL("../../../admin/admin.js", import.meta.url), "utf8");
 const siteSource = await readFile(new URL("../../../../script.js", import.meta.url), "utf8");
 const schema = await readFile(new URL("../../schema.sql", import.meta.url), "utf8");
 const counterMigration = await readFile(new URL("../../migrations/004_order_submission.sql", import.meta.url), "utf8");
