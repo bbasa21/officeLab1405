@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1224">
+<title>ثبت سفارش | OfficeLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+.order-wrap{max-width:850px;margin:50px auto;padding:0 20px}.order-card{background:#101a2d;border:1px solid #263650;border-radius:22px;padding:clamp(20px,4vw,36px);color:#eef4ff}.order-card h1{margin:0 0 8px}.order-lead{color:#aab8cf;line-height:1.9;margin:0 0 24px}.order-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.order-field{display:grid;gap:7px;margin:10px 0}.order-field.full{grid-column:1/-1}.order-field label{font-size:13px;color:#c3d0e5}.order-field input,.order-field select,.order-field textarea{width:100%;background:#091426;color:#eef4ff;border:1px solid #31435f;border-radius:11px;padding:12px;font:inherit}.order-field textarea{min-height:120px;resize:vertical}.order-field small{color:#9aabc4;line-height:1.8}.order-submit{border:0;border-radius:12px;padding:13px 22px;background:linear-gradient(120deg,#62d9e8,#718cff);font:inherit;font-weight:800;color:#071322;cursor:pointer}.order-submit:disabled{opacity:.6;cursor:wait}.order-msg{margin-top:16px;padding:12px;border-radius:12px;display:none;line-height:1.8}.order-msg.show{display:block}.order-msg.ok{background:#173f39;color:#a8f0d7}.order-msg.error{background:#4b222b;color:#ffc2c9}.file-list{color:#aab8cf;font-size:12px;line-height:1.8}.back-link{display:inline-block;margin-bottom:16px;color:#a9c5ff;text-decoration:none}@media(max-width:600px){.order-grid{grid-template-columns:1fr}.order-field.full{grid-column:auto}.order-wrap{margin:25px auto}}
+</style>
+</head>
+<body>
+<main class="order-wrap">
+<a class="back-link" href="index.html">← بازگشت به آفیس‌لب</a>
+<form class="order-card" id="orderForm">
+<div class="eyebrow">OFFICELAB / NEW REQUEST</div>
+<h1>ثبت سفارش جدید</h1>
+<p class="order-lead">نیازت رو توضیح بده و فایل‌های اولیه پروژه رو همین‌جا بفرست. جزئیات هزینه و زمان تحویل پس از بررسی سفارش با تو هماهنگ می‌شه.</p>
+<div class="order-grid">
+<div class="order-field"><label for="customerName">نام و نام خانوادگی *</label><input id="customerName" maxlength="120" required autocomplete="name"></div>
+<div class="order-field"><label for="customerPhone">شماره تماس</label><input id="customerPhone" maxlength="40" autocomplete="tel"></div>
+<div class="order-field"><label for="customerEmail">ایمیل</label><input id="customerEmail" type="email" maxlength="180" autocomplete="email"></div>
+<div class="order-field"><label for="service">خدمت موردنظر *</label><select id="service" required><option value="">در حال دریافت خدمات…</option></select></div>
+<div class="order-field full"><label for="notes">شرح سفارش و خواسته‌ها *</label><textarea id="notes" maxlength="5000" required placeholder="موضوع، تعداد صفحات یا اسلایدها، سبک دلخواه، مهلت موردنظر و هر نکته مهم دیگر…"></textarea></div>
+<div class="order-field full"><label for="files">فایل‌های اولیه پروژه</label><input id="files" type="file" multiple accept=".doc,.docx,.pdf,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.webp"><small>فرمت‌های مجاز: Word، PDF، PowerPoint، Excel و تصاویر. حداکثر ۸ مگابایت برای هر فایل و ۱۸ مگابایت مجموع.</small><div class="file-list" id="fileList">هنوز فایلی انتخاب نشده است.</div></div>
+</div>
+<button class="order-submit" id="submitButton" type="submit">ارسال درخواست سفارش</button>
+<div class="order-msg" id="message" role="status" aria-live="polite"></div>
+</form>
+</main>
+<script src="admin/config.js"></script>
+<script>
+(() => {
+ const origin=String(window.OFFICELAB_API_ORIGIN || window.OFFICELAB_ADMIN_API || "").replace(/\/$/,"");
+ const api=origin+"/api";
+ const $=id=>document.getElementById(id);
+ const form=$("orderForm"), select=$("service"), files=$("files"), button=$("submitButton"), message=$("message");
+ const allowed=new Set(["application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.presentationml.presentation","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/msword","application/vnd.ms-powerpoint","application/vnd.ms-excel","image/jpeg","image/png","image/webp"]);
+ function show(text,ok){message.textContent=text;message.className="order-msg show "+(ok?"ok":"error");}
+ async function loadServices(){
+   try{
+    const response=await fetch(api+"/services");
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"دریافت خدمات ناموفق بود.");
+    select.innerHTML='<option value="">انتخاب خدمت</option>'+(data.services||[]).map(s=>'<option value="'+String(s.name).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'">'+String(s.name).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</option>').join("");
+   }catch(e){select.innerHTML='<option value="">خدمات در دسترس نیست</option>';show(e.message+" لطفاً بعداً دوباره تلاش کن.",false);}
+ }
+ files.addEventListener("change",()=>{
+   const selected=[...files.files]; const total=selected.reduce((n,f)=>n+f.size,0);
+   $("fileList").textContent=selected.length?selected.map(f=>f.name+" ("+(f.size/1048576).toFixed(2)+" MB)").join("، "):"هنوز فایلی انتخاب نشده است.";
+   if(selected.some(f=>!allowed.has(f.type))||selected.some(f=>f.size>8*1048576)||total>18*1048576) show("یکی از فایل‌ها نوع یا حجم مجاز ندارد. فایل‌ها را اصلاح کن.",false);
+   else {message.className="order-msg";}
+ });
+ form.addEventListener("submit",async e=>{
+   e.preventDefault(); const selected=[...files.files]; const total=selected.reduce((n,f)=>n+f.size,0);
+   if(selected.some(f=>!allowed.has(f.type))||selected.some(f=>f.size>8*1048576)||total>18*1048576){show("حجم یا نوع فایل‌های انتخابی مجاز نیست.",false);return;}
+   button.disabled=true;button.textContent="در حال ارسال…";
+   const body=new FormData();
+   body.append("order",JSON.stringify({customer_name:$("customerName").value.trim(),customer_email:$("customerEmail").value.trim(),customer_phone:$("customerPhone").value.trim(),service_name:select.value,notes:$("notes").value.trim()}));
+   selected.forEach(f=>body.append("files",f,f.name));
+   try{
+    const response=await fetch(api+"/orders",{method:"POST",body});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error||"ارسال سفارش ناموفق بود.");
+    show("درخواستت با موفقیت ثبت شد. کد پیگیری: "+data.order_id+" — تیم آفیس‌لب پس از بررسی با تو هماهنگ می‌کند.",true);
+    form.reset();$("fileList").textContent="هنوز فایلی انتخاب نشده است.";
+   }catch(err){show(err.message+" اگر مشکل ادامه داشت از راه ارتباطی سایت استفاده کن.",false);}
+   finally{button.disabled=false;button.textContent="ارسال درخواست سفارش";}
+ });
+ loadServices();
+})();
+</script>
+</body></html>
