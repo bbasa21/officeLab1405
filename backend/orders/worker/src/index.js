@@ -188,7 +188,9 @@ async function getSession(request, env) {
 }
 async function requireAdmin(request, env) {
   const session = await getSession(request, env);
-  return session ? { session } : { response: json({ error: "unauthorized" }, 401, { "Set-Cookie": clearCookie(SESSION_COOKIE) }) };
+  if (!session) return { response: json({ error: "unauthorized" }, 401, { "Set-Cookie": clearCookie(SESSION_COOKIE) }) };
+  await env.DB.prepare("UPDATE admin_devices SET last_seen_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(session.device_id).run();
+  return { session };
 }
 async function enroll(request, env) {
   if (!env.DB || !env.ADMIN_PASSWORD_HASH || !env.ADMIN_ENROLLMENT_SECRET) return json({ error: "not_configured" }, 503);
