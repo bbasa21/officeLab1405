@@ -180,7 +180,10 @@ if (yearElement) {
 
   function updateServiceFields() {
     for (const type of ["powerpoint", "word", "excel"]) {
-      document.getElementById(type + "Fields")?.classList.toggle("hidden", serviceSelect.value !== type);
+      const panel = document.getElementById(type + "Fields");
+      const active = serviceSelect.value === type;
+      panel?.classList.toggle("hidden", !active);
+      panel?.querySelectorAll("[data-required]").forEach(field => { field.required = active; });
     }
   }
   serviceSelect.addEventListener("change", updateServiceFields);
