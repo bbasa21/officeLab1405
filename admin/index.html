@@ -37,15 +37,18 @@
 </main></section>
 <div class="foot">OfficeLab · پنل مدیریت نسخه ۱ · دسترسی محدود به مدیران مجاز</div>
 </div>
+<script src="config.js"></script>
 <script>
 (() => {
-  const API = "/api/admin";
+  const API_BASE = String(window.OFFICELAB_ADMIN_API || "").replace(/\\/$/, "");
+  const API = API_BASE + "/api/admin";
+  let sessionToken = "";
   const $ = (id) => document.getElementById(id);
   const loginView = $("loginView"), appView = $("appView");
   const status = $("connectionStatus");
   let orders = [], services = [];
   async function request(path, options = {}) {
-    const response = await fetch(API + path, { credentials: "same-origin", ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
+    const response = await fetch(API + path, { credentials: "same-origin", ...options, headers: { "Content-Type": "application/json", ...(sessionToken ? { Authorization: "Bearer " + sessionToken } : {}), ...(options.headers || {}) } });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || (response.status === 401 ? "نشست معتبر نیست؛ دوباره وارد شوید." : "درخواست ناموفق بود."));
     return data;
@@ -97,14 +100,16 @@
   $("loginForm").addEventListener("submit", async e => {
     e.preventDefault(); $("loginButton").disabled = true; $("loginError").textContent = "";
     try {
-      await request("/login", { method:"POST", body:JSON.stringify({ email:$("email").value.trim(), password:$("password").value }) });
+      const auth = await request("/login", { method:"POST", body:JSON.stringify({ email:$("email").value.trim(), password:$("password").value }) });
+      sessionToken = auth.token || "";
+      if (!sessionToken) throw new Error("توکن نشست از سرور دریافت نشد.");
       $("password").value = ""; showApp(); await refreshAll();
     } catch (err) { $("loginError").textContent = err.message; }
     finally { $("loginButton").disabled = false; }
   });
   $("logoutButton").addEventListener("click", async () => {
     try { await request("/logout", { method:"POST", body:"{}" }); } catch {}
-    showLogin("از حساب مدیریت خارج شدید.");
+    sessionToken = ""; showLogin("از حساب مدیریت خارج شدید.");
   });
   document.querySelectorAll("[data-view]").forEach(btn => btn.addEventListener("click", () => {
     document.querySelectorAll("[data-view]").forEach(x => x.classList.toggle("active", x === btn));
@@ -137,8 +142,8 @@
     try { await request("/assistant",{method:"PUT",body:JSON.stringify({system_prompt:$("assistantPrompt").value})}); alert("دستورالعمل ذخیره شد."); }
     catch(err){alert(err.message);}
   });
-  request("/session").then(data => { if (data.authenticated) { showApp(); return refreshAll(); } showLogin(); })
-    .catch(() => { showLogin("سرویس مدیریت هنوز راه‌اندازی نشده است یا پاسخ معتبر نمی‌دهد."); status.textContent="API تنظیم نشده"; });
+  showLogin(API_BASE ? "برای ادامه با حساب مدیر وارد شوید." : "آدرس API هنوز تنظیم نشده است. پس از استقرار Worker، آن را در admin/config.js وارد کن.");
+  status.textContent = API_BASE ? "آماده ورود" : "API تنظیم نشده";
 })();
 </script>
 </body>
