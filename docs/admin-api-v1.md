@@ -47,7 +47,7 @@ Response:
 Returns active services only: `{ "services": [{ "id": "...", "name": "...", "description": "...", "price": 0 }] }`.
 
 ### POST /api/orders
-Accepts `multipart/form-data` with an `order` JSON field (`customer_name`, `customer_email`, `customer_phone`, `service_name`, `notes`) and repeated `files` fields. Maximum request size is 18 MiB, maximum individual file size is 8 MiB, and only the documented office-document/PDF/image MIME types are accepted. Returns `{ "ok": true, "order_id": "OL-..." }`.
+Accepts `multipart/form-data` with an `order` JSON field (`customer_name`, `customer_email`, `customer_phone`, `service_name`, `notes`) and repeated `files` fields. Maximum request size is 18 MiB, maximum individual file size is 8 MiB, and only the documented office-document/PDF/image MIME types are accepted. Submissions are rate-limited to 10 per source IP per hour. Returns `{ "ok": true, "order_id": "OL-..." }`.
 
 ## Orders
 
