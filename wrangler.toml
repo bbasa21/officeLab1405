@@ -1,0 +1,18 @@
+name = "officelab-admin-api"
+main = "worker/index.js"
+compatibility_date = "2026-12-12"
+workers_dev = true
+
+[vars]
+# Exact browser origin that is allowed to call this API.
+ADMIN_ORIGIN = "https://bbasa21.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "officelab-db"
+database_id = "61644818-db7e-4637-9f89-c6af429a5c80"
+migrations_dir = "worker/migrations"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "officelab-customer-files"

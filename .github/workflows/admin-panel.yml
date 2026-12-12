@@ -1,0 +1,103 @@
+name: OfficeLab Admin Panel CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "admin/**"
+      - "index.html"
+      - "order.html"
+      - "worker/**"
+      - "wrangler.toml"
+      - "docs/cloudflare-admin-deployment-fa.md"
+      - "docs/admin-api-v1.md"
+      - ".github/workflows/admin-panel.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "admin/**"
+      - "index.html"
+      - "order.html"
+      - "worker/**"
+      - "wrangler.toml"
+      - "docs/cloudflare-admin-deployment-fa.md"
+      - "docs/admin-api-v1.md"
+      - ".github/workflows/admin-panel.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-admin:
+    name: Validate admin frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate admin page structure and security guardrails
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          page = Path("admin/index.html")
+          assert page.is_file(), "admin/index.html is missing"
+          source = page.read_text(encoding="utf-8")
+
+          class Parser(HTMLParser):
+              pass
+
+          Parser().feed(source)
+          required = [
+              'id="loginForm"', 'id="appView"', 'id="ordersTable"',
+              'id="servicesList"', 'id="assistantForm"', 'id="logoutButton"',
+              'const API = API_BASE + "/api/admin"', 'Authorization: "Bearer " + sessionToken',
+          ]
+          for token in required:
+              assert token in source, f"Required admin feature missing: {token}"
+
+          forbidden = ["localStorage.setItem", "sessionStorage.setItem"]
+          for token in forbidden:
+              assert token not in source, f"Unsafe browser credential storage found: {token}"
+
+          contract = Path("docs/admin-api-v1.md")
+          assert contract.is_file(), "Admin API contract is missing"
+          config = Path("admin/config.js")
+          assert config.is_file(), "Admin API config is missing"
+          worker = Path("worker/index.js")
+          assert worker.is_file(), "Worker entrypoint is missing"
+          deploy = Path("docs/cloudflare-admin-deployment-fa.md")
+          assert deploy.is_file(), "Deployment guide is missing"
+          order = Path("order.html")
+          assert order.is_file(), "Public order form is missing"
+          assert 'id="files"' in order.read_text(encoding="utf-8"), "Customer file upload input is missing"
+          print("Admin frontend structure and security guardrails: OK")
+          PY
+
+
+      - name: Check inline browser JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          for source in ["admin/index.html", "order.html"]:
+              html = Path(source).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script(?![^>]*src=)[^>]*>(.*?)</script>", html, re.S)
+              for index, script in enumerate(scripts):
+                  target = Path("/tmp") / (Path(source).stem + f"-{index}.js")
+                  target.write_text(script, encoding="utf-8")
+          PY
+          node --check /tmp/index-0.js
+          node --check /tmp/order-0.js
+      - name: Check Worker JavaScript syntax
+        run: node --check worker/index.js
+      - name: Validate D1 migration SQL
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db = sqlite3.connect(":memory:")
+          db.executescript(Path("worker/migrations/0001_initial.sql").read_text(encoding="utf-8"))
+          print("D1 migration SQL: OK")
+          PY
