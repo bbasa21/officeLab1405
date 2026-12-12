@@ -135,7 +135,18 @@
     try {
       const data = await request("/orders/" + encodeURIComponent(btn.dataset.order));
       const o = data.order;
-      alert("سفارش #" + o.id + "\\nمشتری: " + o.customer_name + "\\nتوضیحات: " + (o.notes || "—") + "\\nفایل‌های پیوست: " + ((o.attachments || []).length));
+      const attachments = o.attachments || [];
+      alert("سفارش #" + o.id + "\\nمشتری: " + o.customer_name + "\\nتوضیحات: " + (o.notes || "—") + "\\nفایل‌های پیوست: " + attachments.length);
+      if (attachments.length && confirm("فایل‌های پیوست این سفارش دانلود شوند؟")) {
+        for (const file of attachments) {
+          const response = await fetch(file.url, { headers: { Authorization: "Bearer " + sessionToken } });
+          if (!response.ok) throw new Error("دانلود فایل " + file.name + " ناموفق بود.");
+          const objectUrl = URL.createObjectURL(await response.blob());
+          const link = document.createElement("a");
+          link.href = objectUrl; link.download = file.name; link.click();
+          URL.revokeObjectURL(objectUrl);
+        }
+      }
     } catch (err) { alert(err.message); }
   });
   $("servicesList").addEventListener("click", e => {
