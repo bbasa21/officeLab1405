@@ -123,7 +123,7 @@
         for (const sms of data.sms) {
           const row = node("div", "sms-row");
           const kindLabels = { new_order_admin: "اعلان سفارش جدید به مدیر", order_accepted_customer: "پیامک تأیید به مشتری", order_rejected_customer: "پیامک رد به مشتری" };
-          const statusLabels = { pending: "در صف ارسال", sending: "در حال ارسال", sent: "ارسال‌شده", failed: "ناموفق" };
+          const statusLabels = { pending: "در صف ارسال", sending: "در حال ارسال", sent: "پذیرفته‌شده توسط سرویس", failed: "ناموفق" };
           const summary = node("div", "sms-summary");
           summary.append(node("b", "", kindLabels[sms.kind] || sms.kind));
           summary.append(node("span", "status " + (sms.status === "sent" ? "status-accepted" : sms.status === "failed" ? "status-rejected" : "status-pending"), statusLabels[sms.status] || sms.status));
