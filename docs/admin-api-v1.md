@@ -41,6 +41,14 @@ Response:
 }
 ```
 
+## Public order intake
+
+### GET /api/services
+Returns active services only: `{ "services": [{ "id": "...", "name": "...", "description": "...", "price": 0 }] }`.
+
+### POST /api/orders
+Accepts `multipart/form-data` with an `order` JSON field (`customer_name`, `customer_email`, `customer_phone`, `service_name`, `notes`) and repeated `files` fields. Maximum request size is 18 MiB, maximum individual file size is 8 MiB, and only the documented office-document/PDF/image MIME types are accepted. Returns `{ "ok": true, "order_id": "OL-..." }`.
+
 ## Orders
 
 ### GET /orders?limit=50&status=pending
