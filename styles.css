@@ -762,3 +762,5 @@ a.contact-method:hover {
 .order-form-footer p{margin:0;color:var(--muted);font-size:12px;line-height:1.9}
 .order-form-footer button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:600px){.order-form-grid{grid-template-columns:1fr}.full-field{grid-column:auto}.order-form-footer{align-items:stretch;flex-direction:column}.order-form-footer .button{width:100%}.service-fields{padding:13px}}
+
+.service-fields.hidden{display:none!important}
