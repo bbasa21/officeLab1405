@@ -151,6 +151,7 @@
           rejectArea.append(reason, button("رد سفارش", "danger-button", () => submitDecision("rejected")));
           actions.append(rejectArea);
           actions.append(node("p", "muted", "برای رد سفارش، وارد کردن دلیل الزامی است."));
+          actions.append(button("لغو سفارش", "danger-button", () => updateStatus("cancelled")));
         } else {
           actions.append(button("علامت‌گذاری به‌عنوان تکمیل‌شده", "primary-button action-button", () => updateStatus("completed")));
           actions.append(button("لغو سفارش", "danger-button", () => updateStatus("cancelled")));
