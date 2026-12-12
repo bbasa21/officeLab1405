@@ -2,6 +2,10 @@
 
 A dedicated same-origin Worker for the private admin UI/API and a narrowly scoped public order-submission endpoint. It is separate from the existing AI Worker.
 
+## Static smoke tests
+
+From the repository root, run `node --test backend/orders/worker/tests/smoke.test.mjs`. These dependency-free checks cover JavaScript parsing, mobile-number normalization, schema guardrails and route presence; they do not replace Cloudflare staging integration tests.
+
 ## Routes
 
 ### Public website
