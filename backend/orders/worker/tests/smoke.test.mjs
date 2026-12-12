@@ -35,7 +35,7 @@ test("database requires a rejection reason and starts order codes at OL-10025", 
 test("public and admin order workflows are present", () => {
   for (const route of [
     "/api/public/orders", "/api/admin/orders", "/decision",
-    "/status", "/api/admin/devices", "/api/admin/files/"
+    "/status", "/api/admin/devices", "downloadOrderFile"
   ]) assert.ok(workerSource.includes(route), "missing route marker " + route);
   assert.ok(adminSource.includes("/api/admin/sms/"));
   assert.ok(adminSource.includes("rejectionReason"));
