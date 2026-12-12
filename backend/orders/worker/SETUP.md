@@ -63,7 +63,30 @@ If Cloudflare reports a different Worker origin than the one in `ADMIN_ORIGIN`, 
 
 ## 5. Configure admin secrets
 
-Use the PowerShell 7 PBKDF2 hash generation steps in this guide's previous version or the Worker README. The password should be at least 16 characters. Set the resulting hash:
+Generate the PBKDF2 hash locally. This PowerShell 7 script prompts without echoing the password and prints only the encoded hash. Use a password of at least 16 characters:
+```powershell
+$secure = Read-Host "New OfficeLab admin password (16+ characters)" -AsSecureString
+$bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+try {
+  $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
+  if ($plain.Length -lt 16) { throw "Password must contain at least 16 characters." }
+  $salt = [Security.Cryptography.RandomNumberGenerator]::GetBytes(16)
+  $derive = [Security.Cryptography.Rfc2898DeriveBytes]::new(
+    $plain, $salt, 310000, [Security.Cryptography.HashAlgorithmName]::SHA256
+  )
+  try {
+    $key = $derive.GetBytes(32)
+    $saltHex = [Convert]::ToHexString($salt).ToLowerInvariant()
+    $keyHex = [Convert]::ToHexString($key).ToLowerInvariant()
+    ('{0}:310000:{1}' -f $saltHex, $keyHex)
+  } finally { $derive.Dispose() }
+} finally {
+  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+  $plain = $null
+  $secure = $null
+}
+```
+Copy the one-line hash output and set it as a Worker secret:
 ```powershell
 npx wrangler secret put ADMIN_PASSWORD_HASH --config backend/orders/worker/wrangler.toml
 ```
