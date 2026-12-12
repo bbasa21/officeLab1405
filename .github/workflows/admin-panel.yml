@@ -11,9 +11,6 @@ on:
       - "wrangler.toml"
       - "docs/cloudflare-admin-deployment-fa.md"
       - "docs/admin-api-v1.md"
-      - "docs/cloudflare-admin-deployment-fa.md"
-      - "worker/**"
-      - "wrangler.toml"
       - ".github/workflows/admin-panel.yml"
   pull_request:
     branches: [main]
@@ -86,7 +83,7 @@ jobs:
           from pathlib import Path
           for source in ["admin/index.html", "order.html"]:
               html = Path(source).read_text(encoding="utf-8")
-              scripts = re.findall(r"<script(?![^>]*\\bsrc=)[^>]*>(.*?)</script>", html, re.S)
+              scripts = re.findall(r"<script(?![^>]*src=)[^>]*>(.*?)</script>", html, re.S)
               for index, script in enumerate(scripts):
                   target = Path("/tmp") / (Path(source).stem + f"-{index}.js")
                   target.write_text(script, encoding="utf-8")
