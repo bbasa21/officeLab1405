@@ -62,7 +62,7 @@
   }
   function orderRows(items, withActions = false) {
     if (!items.length) return '<tr><td colspan="' + (withActions ? 6 : 5) + '" class="empty">هنوز سفارشی ثبت نشده است.</td></tr>';
-    return items.map(o => '<tr><td>#' + safe(o.id) + '</td><td>' + safe(o.customer_name) + '</td><td>' + safe(o.service_name) + '</td><td>' + safe(o.created_at) + '</td><td><span class="tag ' + (o.status === "new" || o.status === "pending" ? "new" : o.status === "completed" ? "done" : "") + '">' + safe(stateLabel(o.status)) + '</span></td>' + (withActions ? '<td><div class="rowactions"><button class="btn" data-order="' + safe(o.id) + '">جزئیات</button></div></td>' : '') + '</tr>').join("");
+    return items.map(o => '<tr><td>#' + safe(o.id) + '</td><td>' + safe(o.customer_name) + '</td><td>' + safe(o.service_name) + '</td><td>' + safe(o.created_at) + '</td><td><span class="tag ' + (o.status === "new" || o.status === "pending" ? "new" : o.status === "completed" ? "done" : "") + '">' + safe(stateLabel(o.status)) + '</span></td>' + (withActions ? '<td><div class="rowactions"><button class="btn" data-order="' + safe(o.id) + '">جزئیات</button><select data-status-for="' + safe(o.id) + '" aria-label="وضعیت سفارش">' + ["new","pending","in_progress","review","completed","cancelled"].map(v => '<option value="' + v + '"' + (o.status === v ? ' selected' : '') + '>' + safe(stateLabel(v)) + '</option>').join("") + '</select><button class="btn" data-save-order="' + safe(o.id) + '">ثبت</button></div></td>' : '') + '</tr>').join("");
   }
   async function loadDashboard() {
     const [summary, orderData] = await Promise.all([request("/dashboard"), request("/orders?limit=8")]);
@@ -118,11 +118,24 @@
   $("refreshButton").addEventListener("click", refreshAll);
   $("ordersRefresh").addEventListener("click", () => loadOrders().catch(e => showLogin(e.message)));
   $("ordersTable").addEventListener("click", async e => {
+    const save = e.target.closest("[data-save-order]");
+    if (save) {
+      const id = save.dataset.saveOrder;
+      const control = [...$("ordersTable").querySelectorAll("[data-status-for]")].find(x => x.dataset.statusFor === id);
+      if (!control) return;
+      save.disabled = true;
+      try {
+        await request("/orders/" + encodeURIComponent(id), { method:"PATCH", body:JSON.stringify({ status:control.value }) });
+        await Promise.all([loadOrders(), loadDashboard()]);
+      } catch (err) { alert(err.message); }
+      finally { save.disabled = false; }
+      return;
+    }
     const btn = e.target.closest("[data-order]"); if (!btn) return;
     try {
       const data = await request("/orders/" + encodeURIComponent(btn.dataset.order));
       const o = data.order;
-      alert("سفارش #" + o.id + "\nمشتری: " + o.customer_name + "\nتوضیحات: " + (o.notes || "—") + "\nفایل‌های پیوست: " + ((o.attachments || []).length));
+      alert("سفارش #" + o.id + "\\nمشتری: " + o.customer_name + "\\nتوضیحات: " + (o.notes || "—") + "\\nفایل‌های پیوست: " + ((o.attachments || []).length));
     } catch (err) { alert(err.message); }
   });
   $("servicesList").addEventListener("click", e => {
