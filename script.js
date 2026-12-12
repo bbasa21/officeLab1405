@@ -231,7 +231,7 @@ if (yearElement) {
       if (!response.ok) {
         const messages = {
           invalid_customer_or_service: "نام، شماره موبایل یا نوع خدمت معتبر نیست.",
-          invalid_details: "جزئیات پروژه معتبر نیست.",
+          invalid_details: "جزئیات پروژه معتبر نیست.",\n          missing_service_details: "لطفاً موضوع یا کاربرد اصلی خدمت انتخاب‌شده را کامل کن.",
           invalid_files: "نوع، تعداد یا حجم یکی از فایل‌ها مجاز نیست.",
           file_signature_mismatch: "محتوای یکی از فایل‌ها با پسوند آن مطابقت ندارد.",
           rate_limited: "تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کن.",
