@@ -32,7 +32,7 @@ Edit only the untracked local file:
 - D1 name: `officelab-orders`
 - D1 UUID: the value returned by the create command.
 - R2 bucket: `officelab-order-files` (or your chosen private bucket name).
-- `ADMIN_ORIGIN`: the final HTTPS origin hosting this Worker, with no trailing slash.
+- `ADMIN_ORIGIN`: the exact final HTTPS origin hosting this Worker, with no trailing slash. Do not leave the example placeholder.
 - Keep `PUBLIC_ORIGIN = "https://bbasa21.github.io"` for the current Pages site.
 
 The repository .gitignore excludes this local config. Never commit it.
@@ -53,9 +53,17 @@ npx wrangler d1 execute officelab-orders --remote --command="SELECT name FROM sq
 ```
 Expected app tables: `orders`, `order_events`, `order_files`, `sms_outbox`, `admin_devices`, `admin_sessions`, `admin_auth_attempts`, `order_counters`, `public_order_attempts`.
 
-## 4. Configure admin secrets
+## 4. Deploy the first Worker version
 
-Use the PowerShell 7 PBKDF2 hash generation steps from the previous setup notes or the Worker README. The password should be at least 16 characters. Set the resulting hash:
+The Worker must exist before Wrangler can reliably attach Worker secrets. Confirm the local config, origins, D1 and R2 bindings, then deploy:
+```powershell
+npx wrangler deploy --config backend/orders/worker/wrangler.toml
+```
+If Cloudflare reports a different Worker origin than the one in `ADMIN_ORIGIN`, update the local config to the exact reported HTTPS origin and deploy again. At this stage the static login page can load, but protected APIs return `not_configured` until the admin secrets are set.
+
+## 5. Configure admin secrets
+
+Use the PowerShell 7 PBKDF2 hash generation steps in this guide's previous version or the Worker README. The password should be at least 16 characters. Set the resulting hash:
 ```powershell
 npx wrangler secret put ADMIN_PASSWORD_HASH --config backend/orders/worker/wrangler.toml
 ```
@@ -68,7 +76,7 @@ npx wrangler secret put ADMIN_ENROLLMENT_SECRET --config backend/orders/worker/w
 ```
 Paste the secret only into Wrangler's secure prompt. Keep it securely for device replacement. Enrollment is blocked at two active devices; if one enrolled device remains available, revoke the lost device from the panel and enroll its replacement with this secret. If both devices are lost, recovery requires a manual owner-controlled Cloudflare procedure. Never send it in chat or commit it.
 
-## 5. Configure SMS.ir only after provider approval
+## 6. Configure SMS.ir only after provider approval
 
 Do not set the SMS production key or template IDs until SMS.ir confirms production Verify access, transactional use, delivery policy and the exact template parameter names.
 
@@ -81,14 +89,6 @@ npx wrangler secret put SMS_TEMPLATE_ACCEPTED --config backend/orders/worker/wra
 npx wrangler secret put SMS_TEMPLATE_REJECTED --config backend/orders/worker/wrangler.toml
 ```
 Use an admin number in 09xxxxxxxxx format. Template IDs must be the approved IDs from the SMS.ir panel. New-order template parameters expected by the code are `ORDERID`, `FULLNAME`, `PHONE`; accepted uses `ORDERID`; rejected uses `ORDERID`, `REASON`. Adjust code/config only after confirming the actual template variable names. Sandbox success does not prove production delivery.
-
-## 6. Deploy the dedicated Worker
-
-First verify the configured origins, D1 UUID, R2 bucket and migrations. Then:
-```powershell
-npx wrangler deploy --config backend/orders/worker/wrangler.toml
-```
-Cloudflare will report the Worker HTTPS origin. Set that exact origin as `ADMIN_ORIGIN` and redeploy if it differs from the configured value. Open `/admin/` and enroll only the intended phone and computer.
 
 ## 7. Connect the public website
 
@@ -107,4 +107,4 @@ After the Worker is deployed and the public API has been tested, update `ORDER_A
 
 ## Current safety boundary
 
-The code is on a GitHub feature branch only. No Cloudflare database, bucket, Worker or production SMS integration has been created or deployed by this change. Do not treat the form as live until the public Worker origin is configured in `script.js` and the staging tests pass. A documented owner-controlled lost-device recovery process is still a production prerequisite.
+The code is on a GitHub feature branch only. No Cloudflare database, bucket, Worker or production SMS integration has been created or deployed by this change. Do not treat the form as live until the public Worker origin is configured in `script.js` and the staging tests pass.
