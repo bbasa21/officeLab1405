@@ -7,7 +7,9 @@ This document is the backend contract for `admin/index.html`. The current GitHub
 - Base path: `/api/admin` on the same origin (or configure a single trusted API origin in the admin client).
 - HTTPS is mandatory.
 - JSON request and response bodies.
-- Admin session cookie: `HttpOnly; Secure; SameSite=Strict; Path=/api/admin`.
+- The Worker returns an opaque random bearer token after login. The frontend keeps it in page memory only; a page reload requires a fresh login.
+- The Worker stores only SHA-256(token) in D1 and expires sessions after 12 hours.
+- CORS is restricted to the exact `ADMIN_ORIGIN`; API requests require the bearer token.
 - Never store passwords, session IDs, API keys, or authorization tokens in browser localStorage/sessionStorage.
 - Enforce authorization on every endpoint, not only in the UI.
 
@@ -15,8 +17,8 @@ This document is the backend contract for `admin/index.html`. The current GitHub
 
 ### POST /login
 Request: `{ "email": "admin@example.com", "password": "..." }`
-Response: `{ "authenticated": true }`
-- Verify password using a modern password hash (Argon2id preferred; scrypt/bcrypt with suitable cost if unavailable).
+Response: `{ "authenticated": true, "token": "<opaque-random-token>", "expires_at": "ISO-8601" }`
+- Verify password using PBKDF2-HMAC-SHA256 with 310,000 iterations and a random salt. Secrets are configured in Worker environment variables.
 - Apply rate limiting, generic error messages, audit logging, and optional MFA.
 - Rotate session ID after successful authentication.
 
@@ -24,7 +26,7 @@ Response: `{ "authenticated": true }`
 Response: `{ "authenticated": true, "admin": { "id": "...", "email": "..." } }` or `{ "authenticated": false }`
 
 ### POST /logout
-Invalidate the server-side session and expire the cookie. Response: `{ "ok": true }`.
+Invalidate the server-side session. Response: `{ "ok": true }`.
 
 ## Dashboard
 
@@ -52,7 +54,7 @@ Request: `{ "status": "in_progress", "admin_note": "..." }`
 Allowed states: `new`, `pending`, `in_progress`, `review`, `completed`, `cancelled`.
 - Validate state transitions server-side.
 - Store an immutable audit event for each change.
-- Attachment links must be short-lived signed URLs; never expose storage credentials or public bucket listings.
+- Attachment retrieval is protected by the same admin bearer token; R2 bucket access remains private.
 
 ## Services and pricing
 
@@ -83,11 +85,11 @@ Never return environment variables, secrets, password hashes, session tokens, or
 ## Required security controls
 
 1. Server-side session validation and role checks on every route.
-2. Secure, HttpOnly, SameSite cookies; CSRF protection for state-changing requests.
+2. High-entropy bearer tokens, server-side session expiry/revocation, strict CORS origin allowlist, and no persistent browser token storage.
 3. Strict CORS allowlist if API is hosted on another origin.
 4. Rate limits on login and upload/download endpoints.
 5. Input validation, output encoding, and parameterized database queries.
-6. Private object storage for customer uploads; enforce file size/type limits, malware scanning where available, and signed downloads.
+6. Private R2 object storage for customer uploads; enforce file size/type limits, malware scanning before production use, and authenticated downloads.
 7. Audit log for logins, order changes, pricing changes, prompt edits, and admin/device enrollment.
 8. Device binding may be an additional risk signal, never the sole authentication factor. Browser device names are not trustworthy identifiers.
 9. Backups and tested restore procedures for order/customer data.
