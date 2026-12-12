@@ -5,6 +5,11 @@ on:
     branches: [main, "feature/**"]
     paths:
       - "admin/**"
+      - "index.html"
+      - "order.html"
+      - "worker/**"
+      - "wrangler.toml"
+      - "docs/cloudflare-admin-deployment-fa.md"
       - "docs/admin-api-v1.md"
       - "docs/cloudflare-admin-deployment-fa.md"
       - "worker/**"
@@ -14,6 +19,11 @@ on:
     branches: [main]
     paths:
       - "admin/**"
+      - "index.html"
+      - "order.html"
+      - "worker/**"
+      - "wrangler.toml"
+      - "docs/cloudflare-admin-deployment-fa.md"
       - "docs/admin-api-v1.md"
       - ".github/workflows/admin-panel.yml"
   workflow_dispatch:
@@ -62,9 +72,27 @@ jobs:
           assert worker.is_file(), "Worker entrypoint is missing"
           deploy = Path("docs/cloudflare-admin-deployment-fa.md")
           assert deploy.is_file(), "Deployment guide is missing"
+          order = Path("order.html")
+          assert order.is_file(), "Public order form is missing"
+          assert 'id="files"' in order.read_text(encoding="utf-8"), "Customer file upload input is missing"
           print("Admin frontend structure and security guardrails: OK")
           PY
 
+
+      - name: Check inline browser JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          for source in ["admin/index.html", "order.html"]:
+              html = Path(source).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script(?![^>]*\\bsrc=)[^>]*>(.*?)</script>", html, re.S)
+              for index, script in enumerate(scripts):
+                  target = Path("/tmp") / (Path(source).stem + f"-{index}.js")
+                  target.write_text(script, encoding="utf-8")
+          PY
+          node --check /tmp/index-0.js
+          node --check /tmp/order-0.js
       - name: Check Worker JavaScript syntax
         run: node --check worker/index.js
       - name: Validate D1 migration SQL
