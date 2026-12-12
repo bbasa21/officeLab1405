@@ -52,6 +52,22 @@ export default {
         const result = await query.all();
         return json({ orders: result.results || [] }, 200, origin, allowedOrigin);
       }
+      const fileMatch = path.match(/^\/files\/(.+)$/);
+      if (fileMatch && request.method === "GET") {
+        const key = decodeURIComponent(fileMatch[1]);
+        const meta = await env.DB.prepare("SELECT file_name, mime_type FROM order_files WHERE id = ?").bind(key).first();
+        if (!meta) return json({ error: "فایل پیدا نشد." }, 404, origin, allowedOrigin);
+        const object = await env.FILES.get(key);
+        if (!object) return json({ error: "فایل در فضای ذخیره‌سازی پیدا نشد." }, 404, origin, allowedOrigin);
+        const safeName = String(meta.file_name).replace(/[\\r\\n"\\\\]/g, "_");
+        return new Response(object.body, { headers: {
+          ...corsHeaders(origin, allowedOrigin),
+          "content-type": meta.mime_type,
+          "content-disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(safeName),
+          "x-content-type-options": "nosniff",
+          "cache-control": "private, no-store"
+        }});
+      }
       const orderMatch = path.match(/^\/orders\/([A-Za-z0-9_-]+)$/);
       if (orderMatch && request.method === "GET") {
         const order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(orderMatch[1]).first();
