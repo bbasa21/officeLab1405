@@ -328,6 +328,8 @@ async function createPublicOrder(request, env) {
   let details;
   try { details = JSON.parse(detailsRaw); } catch (_) { return json({ error: "invalid_details" }, 400, cors); }
   if (!details || typeof details !== "object" || Array.isArray(details) || detailsRaw.length > 12000) return json({ error: "invalid_details" }, 400, cors);
+  const requiredDetail = { powerpoint: "topic", word: "documentType", excel: "useCase" }[serviceType];
+  if (typeof details[requiredDetail] !== "string" || details[requiredDetail].trim().length < 2) return json({ error: "missing_service_details" }, 400, cors);
   const deadline = deadlineRaw && /^\d{4}-\d{2}-\d{2}$/.test(deadlineRaw) ? deadlineRaw : null;
   const files = form.getAll("files").filter(v => v && typeof v === "object" && typeof v.arrayBuffer === "function" && v.size > 0);
   if (files.length > MAX_FILES || files.some(f => !validateFile(f))) return json({ error: "invalid_files" }, 400, cors);
