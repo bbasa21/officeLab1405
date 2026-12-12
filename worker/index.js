@@ -21,6 +21,11 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin, allowedOrigin) });
     try {
       if (url.pathname === "/health") return json({ ok: true, service: "officelab-admin-api", version: 1 }, 200, origin, allowedOrigin);
+      if (url.pathname === "/api/services" && request.method === "GET") {
+        assertOrigin(origin, allowedOrigin);
+        const result = await env.DB.prepare("SELECT id, name, description, price FROM services WHERE active=1 ORDER BY name").all();
+        return json({ services: result.results || [] }, 200, origin, allowedOrigin);
+      }
       if (url.pathname === "/api/orders" && request.method === "POST") {
         assertOrigin(origin, allowedOrigin);
         return await createPublicOrder(request, env, origin, allowedOrigin);
@@ -198,6 +203,8 @@ function validateService(body) {
   if (!Number.isSafeInteger(Number(body.price || 0)) || Number(body.price || 0) < 0) throw Object.assign(new Error("قیمت باید عدد صحیح و غیرمنفی باشد."), { status: 400 });
 }
 async function createPublicOrder(request, env, origin, allowed) {
+  const length = Number(request.headers.get("content-length") || 0);
+  if (length > MAX_BODY_BYTES) return json({ error: "حجم درخواست بیش از حد مجاز است." }, 413, origin, allowed);
   const form = await request.formData();
   const raw = form.get("order");
   if (typeof raw !== "string" || raw.length > 20000) return json({ error: "اطلاعات سفارش معتبر نیست." }, 400, origin, allowed);
