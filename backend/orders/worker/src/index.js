@@ -371,12 +371,12 @@ async function createPublicOrder(request, env) {
   }
   return json({ success: true, orderCode, message: "سفارش شما ثبت شد و برای بررسی به آفیس‌لب ارسال شد." }, 201, cors);
 }
-function smsStatement(env, orderId, orderCode, phone, kind, templateId, reason) {
+function smsStatement(env, orderId, orderCode, phone, kind, templateId, reason, expectedUpdatedAt) {
   if (!templateId || !phone) return null;
   const parameters = [{ name: "ORDERID", value: orderCode }];
   if (kind === "order_rejected_customer") parameters.push({ name: "REASON", value: reason });
-  return env.DB.prepare("INSERT INTO sms_outbox(id,order_id,dedupe_key,recipient_phone,message_kind,template_id,parameters_json) VALUES(?,?,?,?,?,?,?)")
-    .bind(crypto.randomUUID(), orderId, kind + ":" + orderId, phone, kind, String(templateId), JSON.stringify(parameters));
+  return env.DB.prepare("INSERT INTO sms_outbox(id,order_id,dedupe_key,recipient_phone,message_kind,template_id,parameters_json) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=? AND updated_at=?)")
+    .bind(crypto.randomUUID(), orderId, kind + ":" + orderId, phone, kind, String(templateId), JSON.stringify(parameters), orderId, expectedUpdatedAt);
 }
 async function decideOrder(request, env, orderCode) {
   const auth = await requireAdmin(request, env); if (auth.response) return auth.response;
@@ -388,17 +388,19 @@ async function decideOrder(request, env, orderCode) {
   if (!order) return json({ error: "not_found" }, 404);
   if (order.status !== "pending") return json({ error: "invalid_transition", currentStatus: order.status }, 409);
   const eventType = decision;
+  const decisionAt = new Date().toISOString();
   const statements = [
-    env.DB.prepare("UPDATE orders SET status=?,rejection_reason=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),reviewed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'")
-      .bind(decision, decision === "rejected" ? reason : null, order.id),
-    env.DB.prepare("INSERT INTO order_events(id,order_id,event_type,from_status,to_status,actor_type,actor_label,message) VALUES(?,?,?,?,?,'admin',?,?)")
-      .bind(crypto.randomUUID(), order.id, eventType, "pending", decision, auth.session.device_label, decision === "rejected" ? reason : "سفارش تأیید شد.")
+    env.DB.prepare("UPDATE orders SET status=?,rejection_reason=?,updated_at=?,reviewed_at=? WHERE id=? AND status='pending'")
+      .bind(decision, decision === "rejected" ? reason : null, decisionAt, decisionAt, order.id),
+    env.DB.prepare("INSERT INTO order_events(id,order_id,event_type,from_status,to_status,actor_type,actor_label,message) SELECT ?,?,?,?,?, 'admin',?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=? AND status=? AND updated_at=?)")
+      .bind(crypto.randomUUID(), order.id, eventType, "pending", decision, auth.session.device_label, decision === "rejected" ? reason : "سفارش تأیید شد.", order.id, decision, decisionAt)
   ];
   const sms = smsStatement(env, order.id, order.order_code, order.customer_phone,
     decision === "accepted" ? "order_accepted_customer" : "order_rejected_customer",
-    decision === "accepted" ? env.SMS_TEMPLATE_ACCEPTED : env.SMS_TEMPLATE_REJECTED, reason);
+    decision === "accepted" ? env.SMS_TEMPLATE_ACCEPTED : env.SMS_TEMPLATE_REJECTED, reason, decisionAt);
   if (sms) statements.push(sms);
-  await env.DB.batch(statements);
+  const batchResults = await env.DB.batch(statements);
+  if (!batchResults[0]?.meta?.changes) return json({ error: "invalid_transition", currentStatus: decision }, 409);
   return json({ success: true, orderCode, status: decision, statusLabel: STATUS_LABELS[decision] });
 }
 async function updateOrderStatus(request, env, orderCode) {
@@ -410,11 +412,13 @@ async function updateOrderStatus(request, env, orderCode) {
   const allowed = (order.status === "accepted" && ["completed", "cancelled"].includes(next)) ||
     (order.status === "pending" && next === "cancelled");
   if (!allowed) return json({ error: "invalid_transition", currentStatus: order.status }, 409);
-  await env.DB.batch([
-    env.DB.prepare("UPDATE orders SET status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status=?").bind(next, order.id, order.status),
-    env.DB.prepare("INSERT INTO order_events(id,order_id,event_type,from_status,to_status,actor_type,actor_label,message) VALUES(?,?,?,?,?,'admin',?,?)")
-      .bind(crypto.randomUUID(), order.id, next, order.status, next, auth.session.device_label, next === "completed" ? "سفارش تکمیل شد." : "سفارش لغو شد.")
+  const statusAt = new Date().toISOString();
+  const batchResults = await env.DB.batch([
+    env.DB.prepare("UPDATE orders SET status=?,updated_at=? WHERE id=? AND status=?").bind(next, statusAt, order.id, order.status),
+    env.DB.prepare("INSERT INTO order_events(id,order_id,event_type,from_status,to_status,actor_type,actor_label,message) SELECT ?,?,?,?,?, 'admin',?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=? AND status=? AND updated_at=?)")
+      .bind(crypto.randomUUID(), order.id, next, order.status, next, auth.session.device_label, next === "completed" ? "سفارش تکمیل شد." : "سفارش لغو شد.", order.id, next, statusAt)
   ]);
+  if (!batchResults[0]?.meta?.changes) return json({ error: "invalid_transition" }, 409);
   return json({ success: true, status: next, statusLabel: STATUS_LABELS[next] });
 }
 async function downloadOrderFile(request, env, fileId) {
