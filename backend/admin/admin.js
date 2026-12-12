@@ -177,7 +177,7 @@
   async function submitDecision(decision) {
     if (!currentOrder || busy) return;
     const reason = $("rejectionReason")?.value.trim() || "";
-    if (decision === "rejected" && reason.length < 3) { $("rejectionReason").focus(); $("rejectionReason").setCustomValidity("برای رد سفارش دلیل معتبر وارد کن."); $("rejectionReason").reportValidity(); return; }
+    if (decision === "rejected" && reason.length < 3) { $("rejectionReason").focus(); alert("برای رد سفارش، دلیل معتبر وارد کن."); return; }
     if (!confirm(decision === "accepted" ? "سفارش تأیید شود؟" : "سفارش با این دلیل رد شود؟")) return;
     busy = true;
     try {
