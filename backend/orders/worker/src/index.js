@@ -376,7 +376,7 @@ async function createPublicOrder(request, env) {
 function smsStatement(env, orderId, orderCode, phone, kind, templateId, reason, expectedUpdatedAt) {
   if (!templateId || !phone) return null;
   const parameters = [{ name: "ORDERID", value: orderCode }];
-  if (kind === "order_rejected_customer") parameters.push({ name: "REASON", value: reason });
+  if (kind === "order_rejected_customer") parameters.push({ name: "REASON", value: String(reason || "").slice(0, 300) });
   return env.DB.prepare("INSERT INTO sms_outbox(id,order_id,dedupe_key,recipient_phone,message_kind,template_id,parameters_json) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=? AND updated_at=?)")
     .bind(crypto.randomUUID(), orderId, kind + ":" + orderId, phone, kind, String(templateId), JSON.stringify(parameters), orderId, expectedUpdatedAt);
 }
