@@ -213,14 +213,26 @@ async function createPublicOrder(request, env, origin, allowed) {
   const customer = String(data.customer_name || "").trim();
   const service = String(data.service_name || "").trim();
   if (!customer || customer.length > 120 || !service || service.length > 100) return json({ error: "نام مشتری یا خدمت معتبر نیست." }, 400, origin, allowed);
-  const id = "OL-" + crypto.randomUUID().slice(0,8).toUpperCase();
-  await env.DB.prepare("INSERT INTO orders (id,customer_name,customer_email,customer_phone,service_name,notes,status) VALUES (?,?,?,?,?,?, 'new')").bind(id, customer, String(data.customer_email || "").slice(0,180), String(data.customer_phone || "").slice(0,40), service, String(data.notes || "").slice(0,5000)).run();
+  const serviceExists = await env.DB.prepare("SELECT id FROM services WHERE name = ? AND active = 1").bind(service).first();
+  if (!serviceExists) return json({ error: "خدمت انتخاب‌شده در حال حاضر فعال نیست." }, 400, origin, allowed);
+  const uploads = [];
   let total = 0;
   for (const [key, value] of form.entries()) {
     if (key !== "files" || !(value instanceof File) || !value.size) continue;
     total += value.size;
-    if (value.size > MAX_FILE_BYTES || total > MAX_BODY_BYTES) throw Object.assign(new Error("حجم فایل‌های پیوست بیش از حد مجاز است."), { status: 413 });
-    if (!ALLOWED_MIME.has(value.type)) throw Object.assign(new Error("نوع یکی از فایل‌های پیوست مجاز نیست."), { status: 415 });
+    if (value.size > MAX_FILE_BYTES || total > MAX_BODY_BYTES) return json({ error: "حجم فایل‌های پیوست بیش از حد مجاز است." }, 413, origin, allowed);
+    if (!ALLOWED_MIME.has(value.type)) return json({ error: "نوع یکی از فایل‌های پیوست مجاز نیست." }, 415, origin, allowed);
+    uploads.push(value);
+  }
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const ipHash = await sha256(ip);
+  const attempts = await env.DB.prepare("SELECT COUNT(*) AS n FROM order_submission_attempts WHERE ip_hash=? AND created_at > datetime('now','-1 hour')").bind(ipHash).first();
+  if ((attempts?.n || 0) >= 10) return json({ error: "تعداد درخواست‌های ثبت سفارش از این اتصال زیاد است. یک ساعت دیگر دوباره تلاش کن." }, 429, origin, allowed);
+  await env.DB.prepare("INSERT INTO order_submission_attempts (ip_hash) VALUES (?)").bind(ipHash).run();
+
+  const id = "OL-" + crypto.randomUUID().slice(0,8).toUpperCase();
+  await env.DB.prepare("INSERT INTO orders (id,customer_name,customer_email,customer_phone,service_name,notes,status) VALUES (?,?,?,?,?,?, 'new')").bind(id, customer, String(data.customer_email || "").slice(0,180), String(data.customer_phone || "").slice(0,40), service, String(data.notes || "").slice(0,5000)).run();
+  for (const value of uploads) {
     const fileId = crypto.randomUUID();
     const objectKey = id + "/" + fileId;
     await env.FILES.put(objectKey, value.stream(), { httpMetadata: { contentType: value.type } });
