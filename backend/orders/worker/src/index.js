@@ -310,10 +310,9 @@ async function createPublicOrder(request, env) {
   if (!env.DB || !env.FILES) return json({ error: "order_service_not_configured" }, 503, cors);
   const ipKey = await sha256("public-order:" + (request.headers.get("CF-Connecting-IP") || "unknown"));
   const now = Math.floor(Date.now() / 1000);
-  const attempt = await env.DB.prepare("SELECT attempts,window_started_at FROM public_order_attempts WHERE bucket_key=?").bind(ipKey).first();
-  if (attempt && now - attempt.window_started_at < 3600 && attempt.attempts >= 5) return json({ error: "rate_limited" }, 429, cors);
-  await env.DB.prepare("INSERT INTO public_order_attempts(bucket_key,attempts,window_started_at) VALUES(?,1,?) ON CONFLICT(bucket_key) DO UPDATE SET attempts=CASE WHEN ?-window_started_at>=3600 THEN 1 ELSE attempts+1 END,window_started_at=CASE WHEN ?-window_started_at>=3600 THEN ? ELSE window_started_at END")
-    .bind(ipKey, now, now, now, now).run();
+  const attempt = await env.DB.prepare("INSERT INTO public_order_attempts(bucket_key,attempts,window_started_at) VALUES(?,1,?) ON CONFLICT(bucket_key) DO UPDATE SET attempts=CASE WHEN ?-window_started_at>=3600 THEN 1 ELSE attempts+1 END,window_started_at=CASE WHEN ?-window_started_at>=3600 THEN ? ELSE window_started_at END RETURNING attempts")
+    .bind(ipKey, now, now, now, now).first();
+  if ((attempt?.attempts || 0) > 5) return json({ error: "rate_limited" }, 429, cors);
 
   const declared = Number(request.headers.get("Content-Length") || 0);
   if (declared > MAX_ORDER_BYTES) return json({ error: "payload_too_large" }, 413, cors);
