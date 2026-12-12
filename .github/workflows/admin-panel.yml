@@ -6,6 +6,9 @@ on:
     paths:
       - "admin/**"
       - "docs/admin-api-v1.md"
+      - "docs/cloudflare-admin-deployment-fa.md"
+      - "worker/**"
+      - "wrangler.toml"
       - ".github/workflows/admin-panel.yml"
   pull_request:
     branches: [main]
@@ -42,7 +45,7 @@ jobs:
           required = [
               'id="loginForm"', 'id="appView"', 'id="ordersTable"',
               'id="servicesList"', 'id="assistantForm"', 'id="logoutButton"',
-              'const API = "/api/admin"', 'credentials: "same-origin"',
+              'const API = API_BASE + "/api/admin"', 'Authorization: "Bearer " + sessionToken',
           ]
           for token in required:
               assert token in source, f"Required admin feature missing: {token}"
@@ -53,5 +56,23 @@ jobs:
 
           contract = Path("docs/admin-api-v1.md")
           assert contract.is_file(), "Admin API contract is missing"
+          config = Path("admin/config.js")
+          assert config.is_file(), "Admin API config is missing"
+          worker = Path("worker/index.js")
+          assert worker.is_file(), "Worker entrypoint is missing"
+          deploy = Path("docs/cloudflare-admin-deployment-fa.md")
+          assert deploy.is_file(), "Deployment guide is missing"
           print("Admin frontend structure and security guardrails: OK")
+          PY
+
+      - name: Check Worker JavaScript syntax
+        run: node --check worker/index.js
+      - name: Validate D1 migration SQL
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db = sqlite3.connect(":memory:")
+          db.executescript(Path("worker/migrations/0001_initial.sql").read_text(encoding="utf-8"))
+          print("D1 migration SQL: OK")
           PY
