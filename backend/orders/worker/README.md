@@ -33,7 +33,7 @@ R2 objects use random internal keys and are not exposed through public URLs. The
 
 ## SMS queue
 
-When the relevant template ID and recipient are configured, order creation/decision inserts a durable `sms_outbox` row. The scheduled Worker handler runs every five minutes and sends SMS.ir Verify messages using `SMS_IR_API_KEY`; failures are retried with backoff up to five attempts. SMS delivery is asynchronous and does not roll back an order.
+When the relevant template ID and recipient are configured, order creation/decision inserts a durable `sms_outbox` row. The scheduled Worker handler runs every five minutes and sends SMS.ir Verify messages using `SMS_IR_API_KEY`; failures are retried with backoff up to five attempts. SMS submission is asynchronous and does not roll back an order. The `sent` state means SMS.ir accepted the Verify request; it is not a handset delivery receipt.
 
 Required Worker secrets:
 - `ADMIN_PASSWORD_HASH`
