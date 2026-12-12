@@ -1,0 +1,46 @@
+name: OfficeLab Order System Checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/order-system-foundation
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "backend/orders/**"
+      - "backend/admin/**"
+      - "index.html"
+      - "script.js"
+      - "styles.css"
+      - ".github/workflows/officeLab-order-system-checks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: officelab-order-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate order system
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check backend/orders/worker/src/index.js
+          node --check backend/admin/admin.js
+          node --check script.js
+
+      - name: Run order-system smoke tests
+        run: node --test backend/orders/worker/tests/smoke.test.mjs
