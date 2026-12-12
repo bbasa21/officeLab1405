@@ -66,7 +66,7 @@ $enrollmentSecret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGe
 $enrollmentSecret
 npx wrangler secret put ADMIN_ENROLLMENT_SECRET --config backend/orders/worker/wrangler.toml
 ```
-Paste the secret only into Wrangler's secure prompt. Keep it in a password manager until both intended devices are enrolled. Never send it in chat or commit it.
+Paste the secret only into Wrangler's secure prompt. Keep it securely for device replacement. Enrollment is blocked at two active devices; if one enrolled device remains available, revoke the lost device from the panel and enroll its replacement with this secret. If both devices are lost, recovery requires a manual owner-controlled Cloudflare procedure. Never send it in chat or commit it.
 
 ## 5. Configure SMS.ir only after provider approval
 
