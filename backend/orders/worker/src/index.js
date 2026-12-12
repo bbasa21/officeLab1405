@@ -295,7 +295,7 @@ function validateFile(file) {
   return allowed[ext].includes(declared);
 }
 async function validateFileSignature(file) {
-  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   const ext = file.name.split(".").pop().toLowerCase();
   if (ext === "pdf") return new TextDecoder().decode(head.slice(0, 4)) === "%PDF";
   if (["docx", "pptx", "xlsx"].includes(ext)) return head[0] === 0x50 && head[1] === 0x4b && head[2] === 0x03 && head[3] === 0x04;
