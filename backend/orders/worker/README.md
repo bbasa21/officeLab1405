@@ -39,6 +39,8 @@ Required Worker secrets:
 Worker vars:
 - `ADMIN_ORIGIN`: exact HTTPS origin hosting this Worker/admin panel.
 - `PUBLIC_ORIGIN`: exact GitHub Pages origin, currently `https://bbasa21.github.io`.
+
+Optional SMS Worker secrets:
 - `SMS_ADMIN_PHONE`: admin mobile in 09xxxxxxxxx format.
 - `SMS_TEMPLATE_NEW_ORDER`, `SMS_TEMPLATE_ACCEPTED`, `SMS_TEMPLATE_REJECTED`: approved SMS.ir Verify template IDs. The code expects parameter names `ORDERID`, `FULLNAME`, `PHONE`, and `REASON` as applicable. Verify exact parameter names and provider delivery eligibility before enabling production.
 
